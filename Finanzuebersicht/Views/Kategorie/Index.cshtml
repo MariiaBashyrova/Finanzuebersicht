@@ -1,0 +1,97 @@
+﻿@model IEnumerable<Finanzuebersicht.Models.Kategorie>
+
+@{
+    ViewData["Title"] = "Meine Kategorien";
+
+    var einnahmen = Model
+        .Where(k => k.Typ == Finanzuebersicht.Models.Buchungstyp.Einnahme)
+        .ToList();
+
+    var ausgaben = Model
+        .Where(k => k.Typ == Finanzuebersicht.Models.Buchungstyp.Ausgabe)
+        .ToList();
+}
+
+<h1>Kategorien</h1>
+
+<!-- Einnahmen -->
+<h2>Artikel für Einnahmen</h2>
+
+<p>
+    <a asp-action="Create"
+       asp-route-typ="Einnahme"
+       class="btn btn-success">
+        Neue Einnahme
+    </a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Aktionen</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var kategorie in einnahmen)
+        {
+            <tr>
+                <td>@kategorie.Name</td>
+                <td>
+                    <a asp-action="Edit"
+                       asp-route-id="@kategorie.Id"
+                       class="btn btn-sm btn-warning">
+                        Bearbeiten
+                    </a>
+
+                    <a asp-action="Delete"
+                       asp-route-id="@kategorie.Id"
+                       class="btn btn-sm btn-danger">
+                        Löschen
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- Ausgaben -->
+<h2>Artikel für Ausgaben</h2>
+
+<p>
+    <a asp-action="Create"
+       asp-route-typ="Ausgabe"
+       class="btn btn-danger">
+        Neue Ausgabe
+    </a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Aktionen</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var kategorie in ausgaben)
+        {
+            <tr>
+                <td>@kategorie.Name</td>
+                <td>
+                    <a asp-action="Edit"
+                       asp-route-id="@kategorie.Id"
+                       class="btn btn-sm btn-warning">
+                        Bearbeiten
+                    </a>
+
+                    <a asp-action="Delete"
+                       asp-route-id="@kategorie.Id"
+                       class="btn btn-sm btn-danger">
+                        Löschen
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
