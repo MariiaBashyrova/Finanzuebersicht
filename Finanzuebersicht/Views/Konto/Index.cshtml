@@ -6,12 +6,19 @@
 
 <h1>Meine Konten</h1>
 
+<p>
+    <a asp-action="Create" class="btn btn-primary">
+        Neues Konto
+    </a>
+</p>
+
 <table class="table">
     <thead>
         <tr>
-            <th>Name</th>
-            <th>Bezeichnung</th>
-            <th>Anfangsstand</th>
+            <th>Kontoname</th>
+            <th>Beschreibung</th>
+            <th>Aktueller Kontostand</th>
+            <th>Aktionen</th>
         </tr>
     </thead>
     <tbody>
@@ -20,7 +27,20 @@
             <tr>
                 <td>@konto.Name</td>
                 <td>@konto.Bezeichnung</td>
-                <td>@konto.Anfangsstand.ToString("N2") €</td>
+                <td>@konto.AktuellerKontostand.ToString("N2") €</td>
+                <td>
+                    <a asp-action="Edit"
+                       asp-route-id="@konto.Id"
+                       class="btn btn-sm btn-warning">
+                        Bearbeiten
+                    </a>
+
+                    <a asp-action="Delete"
+                       asp-route-id="@konto.Id"
+                       class="btn btn-sm btn-danger">
+                        Löschen
+                    </a>
+                </td>
             </tr>
         }
     </tbody>

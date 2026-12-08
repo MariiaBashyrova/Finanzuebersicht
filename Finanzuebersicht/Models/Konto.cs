@@ -1,4 +1,6 @@
-﻿namespace Finanzuebersicht.Models
+﻿using System.ComponentModel.DataAnnotations.Schema;
+
+namespace Finanzuebersicht.Models
 {
     public class Konto
     {
@@ -7,6 +9,8 @@
         public string? Bezeichnung { get; set; } 
         public decimal Anfangsstand { get; set; }
         public string BenutzerId { get; set; } = string.Empty;
-        public Benutzer? Benutzer { get; set; } 
+        public Benutzer? Benutzer { get; set; }
+        [NotMapped]
+        public decimal AktuellerKontostand { get; set; }
     }
 }
