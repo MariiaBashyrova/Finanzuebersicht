@@ -1,0 +1,27 @@
+﻿@model IEnumerable<Finanzuebersicht.Models.Konto>
+
+@{
+    ViewData["Title"] = "Meine Konten";
+}
+
+<h1>Meine Konten</h1>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Bezeichnung</th>
+            <th>Anfangsstand</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var konto in Model)
+        {
+            <tr>
+                <td>@konto.Name</td>
+                <td>@konto.Bezeichnung</td>
+                <td>@konto.Anfangsstand.ToString("N2") €</td>
+            </tr>
+        }
+    </tbody>
+</table>

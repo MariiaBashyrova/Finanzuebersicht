@@ -1,7 +1,10 @@
 using Finanzuebersicht.Daten;
 using Finanzuebersicht.Models;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using System.Globalization;
+using Microsoft.AspNetCore.Localization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,13 +13,25 @@ builder.Services.AddDbContext<FinanzDbContext>(options =>
         builder.Configuration.GetConnectionString("FinanzDatenbank")));
 
 builder.Services
-    .AddIdentity<Benutzer, IdentityRole>()
-    .AddEntityFrameworkStores<FinanzDbContext>()
-    .AddDefaultTokenProviders();
+    .AddDefaultIdentity<Benutzer>(options =>
+    {
+        options.SignIn.RequireConfirmedAccount = false;
+    })
+    .AddEntityFrameworkStores<FinanzDbContext>();
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
+builder.Services.Configure<RequestLocalizationOptions>(options =>
+{
+    var kultur = new CultureInfo("de-DE");
+
+    options.DefaultRequestCulture = new RequestCulture(kultur);
+    options.SupportedCultures = new[] { kultur };
+    options.SupportedUICultures = new[] { kultur };
+    options.RequestCultureProviders.Clear();
+});
+
 
 var app = builder.Build();
 
@@ -26,6 +41,13 @@ using (var scope = app.Services.CreateScope())
         .GetRequiredService<FinanzDbContext>();
 
     db.Database.EnsureCreated();
+
+    var userManager = scope.ServiceProvider
+    .GetRequiredService<UserManager<Benutzer>>();
+
+    var benutzer = await userManager.Users.ToListAsync();
+
+    Console.WriteLine($"Registrierte Benutzer: {benutzer.Count}");
 }
 
 // Configure the HTTP request pipeline.
@@ -35,7 +57,7 @@ if (!app.Environment.IsDevelopment())
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
-
+app.UseRequestLocalization();
 app.UseHttpsRedirection();
 app.UseRouting();
 

@@ -22,5 +22,5 @@ public class Buchung
 
     public string BenutzerId { get; set; } = string.Empty;
 
-    public Benutzer Benutzer { get; set; } = null!;
+    public Benutzer? Benutzer { get; set; } ;
 }
