@@ -1,0 +1,68 @@
+﻿@model Finanzuebersicht.Models.Buchung
+@using Finanzuebersicht.Models
+
+@{
+    ViewData["Title"] = "Buchung löschen";
+}
+
+<h1>Buchung löschen</h1>
+
+<h4>Möchten Sie diese Buchung wirklich löschen?</h4>
+
+<hr />
+
+<div class="card mb-3">
+    <div class="card-body">
+
+        <dl class="row">
+
+            <dt class="col-sm-3">Datum</dt>
+            <dd class="col-sm-9">
+                @Model.Datum.ToString("dd.MM.yyyy")
+            </dd>
+
+            <dt class="col-sm-3">Beschreibung</dt>
+            <dd class="col-sm-9">
+                @(string.IsNullOrWhiteSpace(Model.Beschreibung)
+                                ? "-"
+                                : Model.Beschreibung)
+            </dd>
+
+            <dt class="col-sm-3">Konto</dt>
+            <dd class="col-sm-9">
+                @Model.Konto?.Name
+            </dd>
+
+            <dt class="col-sm-3">Kategorie</dt>
+            <dd class="col-sm-9">
+                @Model.Kategorie?.Name
+            </dd>
+
+            <dt class="col-sm-3">Betrag</dt>
+            <dd class="col-sm-9">
+                @Model.Betrag.ToString("N2") €
+            </dd>
+
+        </dl>
+
+    </div>
+</div>
+
+<form asp-controller="Buchung"
+      asp-action="Delete"
+      asp-route-id="@Model.Id"
+      method="post">
+
+    @Html.AntiForgeryToken()
+
+    <button type="submit" class="btn btn-danger">
+        Löschen
+    </button>
+
+    <a asp-controller="Buchung"
+       asp-action="Index"
+       asp-route-typ="@Model.Kategorie!.Typ"
+       class="btn btn-secondary">
+        Abbrechen
+    </a>
+</form>

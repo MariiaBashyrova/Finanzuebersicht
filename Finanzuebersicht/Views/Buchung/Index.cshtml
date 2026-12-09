@@ -1,0 +1,161 @@
+﻿@model Finanzuebersicht.Models.ViewModels.BuchungIndexViewModel
+@using Finanzuebersicht.Models
+
+@{
+    ViewData["Title"] = Model.Typ == Buchungstyp.Einnahme
+        ? "Einnahmen"
+        : "Ausgaben";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<div class="mb-3">
+    <a asp-controller="Buchung"
+       asp-action="Index"
+       asp-route-typ="Einnahme"
+       class="btn btn-success">
+        Einnahmen
+    </a>
+
+    <a asp-controller="Buchung"
+       asp-action="Index"
+       asp-route-typ="Ausgabe"
+       class="btn btn-danger">
+        Ausgaben
+    </a>
+</div>
+
+<!-- Filter -->
+<div class="card mb-4">
+    <div class="card-header">
+        Filter
+    </div>
+
+    <div class="card-body">
+        <div class="row">
+
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Zeitraum</label>
+                <select class="form-select" disabled>
+                    <option>Alle</option>
+                    <option>Heute</option>
+                    <option>Diese Woche</option>
+                    <option>Dieser Monat</option>
+                    <option>Dieses Jahr</option>
+                </select>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Konto</label>
+                <select class="form-select" disabled>
+                    <option>Alle Konten</option>
+                    @foreach (var konto in Model.Konten)
+                    {
+                        <option>@konto.Name</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Kategorie</label>
+                <select class="form-select" disabled>
+                    <option>Alle Kategorien</option>
+                    @foreach (var kategorie in Model.Kategorien)
+                    {
+                        <option>@kategorie.Name</option>
+                    }
+                </select>
+            </div>
+
+        </div>
+
+        <button class="btn btn-primary" disabled>
+            Filtern
+        </button>
+    </div>
+</div>
+
+<div class="mb-3">
+    <a asp-controller="Buchung"
+       asp-action="Create"
+       asp-route-typ="@Model.Typ"
+       class="btn btn-primary">
+        + Neue Buchung
+    </a>
+</div>
+
+<!-- Buchungen nach Tagen -->
+@if (Model.Tage.Count == 0)
+{
+    <p>Keine Buchungen vorhanden.</p>
+}
+else
+{
+    @foreach (var tag in Model.Tage)
+    {
+        <div class="card mb-3">
+
+            <div class="card-header d-flex justify-content-between">
+                <strong>@tag.Datum.ToString("dd.MM.yyyy")</strong>
+
+                <strong>
+                    Tagessumme:
+                    @tag.TagesSumme.ToString("N2") €
+                </strong>
+            </div>
+
+            <div class="card-body p-0">
+                <table class="table table-striped mb-0">
+                    <thead>
+                        <tr>
+                            <th>Beschreibung</th>
+                            <th>Konto</th>
+                            <th>Kategorie</th>
+                            <th class="text-end">Betrag</th>
+                            <th class="text-end">Aktionen</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var buchung in tag.Buchungen)
+                        {
+                            <tr>
+                                <td>
+                                    @(string.IsNullOrWhiteSpace(buchung.Beschreibung)
+                                                            ? "-"
+                                                            : buchung.Beschreibung)
+                    </td>
+
+                                <td>@buchung.Konto?.Name</td>
+
+                                <td>@buchung.Kategorie?.Name</td>
+
+                                <td class="text-end">
+                                    @buchung.Betrag.ToString("N2") €
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <a asp-controller="Buchung"
+                                       asp-action="Edit"
+                                       asp-route-id="@buchung.Id"
+                                       class="btn btn-sm btn-outline-primary"
+                                       title="Bearbeiten">
+                                        ✏️
+                                    </a>
+
+                                    <a asp-controller="Buchung"
+                                       asp-action="Delete"
+                                       asp-route-id="@buchung.Id"
+                                       class="btn btn-sm btn-outline-danger"
+                                       title="Löschen">
+                                        🗑️
+                                    </a>
+                                </td>
+                            </tr>
+                                }
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    }
+}

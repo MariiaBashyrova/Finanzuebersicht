@@ -51,8 +51,16 @@
                     </p>
                     <a asp-controller="Buchung"
                        asp-action="Index"
-                       class="btn btn-primary">
-                        Buchungen anzeigen
+                       asp-route-typ="Einnahme"
+                       class="btn btn-success">
+                        Einnahmen
+                    </a>
+
+                    <a asp-controller="Buchung"
+                       asp-action="Index"
+                       asp-route-typ="Ausgabe"
+                       class="btn btn-danger">
+                        Ausgaben
                     </a>
                 </div>
             </div>
