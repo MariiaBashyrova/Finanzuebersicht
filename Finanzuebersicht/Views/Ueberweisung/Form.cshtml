@@ -1,0 +1,110 @@
+﻿@model Finanzuebersicht.Models.ViewModels.UeberweisungFormViewModel
+
+@{
+    bool istNeu = Model.Id == 0;
+
+    ViewData["Title"] = istNeu
+        ? "Neue Überweisung"
+        : "Überweisung bearbeiten";
+
+    string action = istNeu ? "Create" : "Edit";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<hr />
+
+<form asp-controller="Ueberweisung"
+      asp-action="@action"
+      method="post">
+
+    @Html.AntiForgeryToken()
+
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mb-3">
+        <label asp-for="Betrag" class="form-label">
+            Betrag (€)
+        </label>
+
+        <input asp-for="Betrag"
+               class="form-control"
+               type="number"
+               step="0.01"
+               min="0.01" />
+
+        <span asp-validation-for="Betrag"
+              class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Datum" class="form-label">
+            Datum
+        </label>
+
+        <input asp-for="Datum"
+               class="form-control"
+               type="date" />
+
+        <span asp-validation-for="Datum"
+              class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Beschreibung" class="form-label">
+            Beschreibung
+        </label>
+
+        <input asp-for="Beschreibung"
+               class="form-control"
+               maxlength="200" />
+
+        <span asp-validation-for="Beschreibung"
+              class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="QuellkontoId" class="form-label">
+            Von Konto
+        </label>
+
+        <select asp-for="QuellkontoId"
+                asp-items="Model.Konten"
+                class="form-select">
+            <option value="">-- Quellkonto auswählen --</option>
+        </select>
+
+        <span asp-validation-for="QuellkontoId"
+              class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ZielkontoId" class="form-label">
+            Nach Konto
+        </label>
+
+        <select asp-for="ZielkontoId"
+                asp-items="Model.Konten"
+                class="form-select">
+            <option value="">-- Zielkonto auswählen --</option>
+        </select>
+
+        <span asp-validation-for="ZielkontoId"
+              class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Speichern
+    </button>
+
+    <a asp-controller="Ueberweisung"
+       asp-action="Index"
+       class="btn btn-secondary">
+        Abbrechen
+    </a>
+
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

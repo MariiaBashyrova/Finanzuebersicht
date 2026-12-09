@@ -1,0 +1,58 @@
+﻿@model Finanzuebersicht.Models.Ueberweisung
+
+@{
+    ViewData["Title"] = "Überweisung löschen";
+}
+
+<h1>Überweisung löschen</h1>
+
+<h4>Möchten Sie diese Überweisung wirklich löschen?</h4>
+
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-3">Datum</dt>
+    <dd class="col-sm-9">
+        @Model.Datum.ToString("dd.MM.yyyy")
+    </dd>
+
+    <dt class="col-sm-3">Von Konto</dt>
+    <dd class="col-sm-9">
+        @Model.Quellkonto?.Name
+    </dd>
+
+    <dt class="col-sm-3">Nach Konto</dt>
+    <dd class="col-sm-9">
+        @Model.Zielkonto?.Name
+    </dd>
+
+    <dt class="col-sm-3">Beschreibung</dt>
+    <dd class="col-sm-9">
+        @(string.IsNullOrWhiteSpace(Model.Beschreibung)
+                ? "-"
+                : Model.Beschreibung)
+    </dd>
+
+    <dt class="col-sm-3">Betrag</dt>
+    <dd class="col-sm-9">
+        @Model.Betrag.ToString("N2") €
+    </dd>
+</dl>
+
+<form asp-controller="Ueberweisung"
+      asp-action="Delete"
+      asp-route-id="@Model.Id"
+      method="post">
+
+    @Html.AntiForgeryToken()
+
+    <button type="submit" class="btn btn-danger">
+        Löschen
+    </button>
+
+    <a asp-controller="Ueberweisung"
+       asp-action="Index"
+       class="btn btn-secondary">
+        Abbrechen
+    </a>
+</form>

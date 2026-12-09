@@ -1,0 +1,82 @@
+﻿@model List<Finanzuebersicht.Models.Ueberweisung>
+
+@{
+    ViewData["Title"] = "Überweisungen";
+}
+
+<h1>Überweisungen</h1>
+
+<div class="mb-3">
+    <a asp-controller="Ueberweisung"
+       asp-action="Create"
+       class="btn btn-primary">
+        + Neue Überweisung
+    </a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p>Keine Überweisungen vorhanden.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Datum</th>
+                <th>Von Konto</th>
+                <th>Nach Konto</th>
+                <th>Beschreibung</th>
+                <th class="text-end">Betrag</th>
+                <th class="text-end">Aktionen</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var ueberweisung in Model)
+            {
+                <tr>
+                    <td>
+                        @ueberweisung.Datum.ToString("dd.MM.yyyy")
+                    </td>
+
+                    <td>
+                        @ueberweisung.Quellkonto?.Name
+                    </td>
+
+                    <td>
+                        @ueberweisung.Zielkonto?.Name
+                    </td>
+
+                    <td>
+                        @(string.IsNullOrWhiteSpace(
+                                        ueberweisung.Beschreibung)
+                                        ? "-"
+                                        : ueberweisung.Beschreibung)
+            </td>
+
+                    <td class="text-end">
+                        @ueberweisung.Betrag.ToString("N2") €
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a asp-controller="Ueberweisung"
+                           asp-action="Edit"
+                           asp-route-id="@ueberweisung.Id"
+                           class="btn btn-sm btn-outline-primary"
+                           title="Bearbeiten">
+                            ✏️
+                        </a>
+
+                        <a asp-controller="Ueberweisung"
+                           asp-action="Delete"
+                           asp-route-id="@ueberweisung.Id"
+                           class="btn btn-sm btn-outline-danger"
+                           title="Löschen">
+                            🗑️
+                        </a>
+                    </td>
+                </tr>
+                }
+        </tbody>
+    </table>
+}

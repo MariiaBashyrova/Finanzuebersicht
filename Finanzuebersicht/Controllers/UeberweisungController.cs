@@ -1,0 +1,270 @@
+﻿using System.Security.Claims;
+using Finanzuebersicht.Daten;
+using Finanzuebersicht.Models;
+using Finanzuebersicht.Models.ViewModels;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+
+namespace Finanzuebersicht.Controllers;
+
+[Authorize]
+public class UeberweisungController : Controller
+{
+    private readonly FinanzDbContext _context;
+
+    public UeberweisungController(FinanzDbContext context)
+    {
+        _context = context;
+    }
+
+    // GET: Ueberweisung
+    public async Task<IActionResult> Index()
+    {
+        string benutzerId = User.FindFirstValue(
+            ClaimTypes.NameIdentifier)!;
+
+        var ueberweisungen = await _context.Ueberweisungen
+            .Include(u => u.Quellkonto)
+            .Include(u => u.Zielkonto)
+            .Where(u => u.BenutzerId == benutzerId)
+            .OrderByDescending(u => u.Datum)
+            .ToListAsync();
+
+        return View(ueberweisungen);
+    }
+
+    private async Task FormularListenLaden(
+    UeberweisungFormViewModel viewModel,
+    string benutzerId)
+    {
+        viewModel.Konten = await _context.Konten
+            .Where(k => k.BenutzerId == benutzerId)
+            .OrderBy(k => k.Name)
+            .Select(k => new SelectListItem
+            {
+                Value = k.Id.ToString(),
+                Text = k.Name
+            })
+            .ToListAsync();
+    }
+    // GET: Ueberweisung/Create
+    public async Task<IActionResult> Create()
+    {
+        string benutzerId = User.FindFirstValue(
+            ClaimTypes.NameIdentifier)!;
+
+        var viewModel = new UeberweisungFormViewModel
+        {
+            Datum = DateTime.Today
+        };
+
+        await FormularListenLaden(viewModel, benutzerId);
+
+        return View("Form", viewModel);
+    }
+
+    // POST: Ueberweisung/Create
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(
+        UeberweisungFormViewModel viewModel)
+    {
+        string benutzerId = User.FindFirstValue(
+            ClaimTypes.NameIdentifier)!;
+
+        bool quellkontoExistiert = await _context.Konten
+            .AnyAsync(k => k.Id == viewModel.QuellkontoId
+                         && k.BenutzerId == benutzerId);
+
+        bool zielkontoExistiert = await _context.Konten
+            .AnyAsync(k => k.Id == viewModel.ZielkontoId
+                         && k.BenutzerId == benutzerId);
+
+        if (!quellkontoExistiert)
+        {
+            ModelState.AddModelError(
+                nameof(viewModel.QuellkontoId),
+                "Bitte wählen Sie ein gültiges Quellkonto.");
+        }
+
+        if (!zielkontoExistiert)
+        {
+            ModelState.AddModelError(
+                nameof(viewModel.ZielkontoId),
+                "Bitte wählen Sie ein gültiges Zielkonto.");
+        }
+
+        if (viewModel.QuellkontoId == viewModel.ZielkontoId)
+        {
+            ModelState.AddModelError(
+                nameof(viewModel.ZielkontoId),
+                "Quellkonto und Zielkonto müssen unterschiedlich sein.");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            await FormularListenLaden(viewModel, benutzerId);
+            return View("Form", viewModel);
+        }
+
+        var ueberweisung = new Ueberweisung
+        {
+            Betrag = viewModel.Betrag,
+            Datum = viewModel.Datum,
+            Beschreibung = viewModel.Beschreibung,
+            QuellkontoId = viewModel.QuellkontoId,
+            ZielkontoId = viewModel.ZielkontoId,
+            BenutzerId = benutzerId
+        };
+
+        _context.Ueberweisungen.Add(ueberweisung);
+
+        await _context.SaveChangesAsync();
+
+        return RedirectToAction(nameof(Index));
+    }
+    // GET: Ueberweisung/Edit/5
+    public async Task<IActionResult> Edit(int id)
+    {
+        string benutzerId = User.FindFirstValue(
+            ClaimTypes.NameIdentifier)!;
+
+        var ueberweisung = await _context.Ueberweisungen
+            .FirstOrDefaultAsync(u =>
+                u.Id == id &&
+                u.BenutzerId == benutzerId);
+
+        if (ueberweisung == null)
+        {
+            return NotFound();
+        }
+
+        var viewModel = new UeberweisungFormViewModel
+        {
+            Id = ueberweisung.Id,
+            Betrag = ueberweisung.Betrag,
+            Datum = ueberweisung.Datum,
+            Beschreibung = ueberweisung.Beschreibung,
+            QuellkontoId = ueberweisung.QuellkontoId,
+            ZielkontoId = ueberweisung.ZielkontoId
+        };
+
+        await FormularListenLaden(viewModel, benutzerId);
+
+        return View("Form", viewModel);
+    }
+
+    // POST: Ueberweisung/Edit
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(
+        UeberweisungFormViewModel viewModel)
+    {
+        string benutzerId = User.FindFirstValue(
+            ClaimTypes.NameIdentifier)!;
+
+        var ueberweisung = await _context.Ueberweisungen
+            .FirstOrDefaultAsync(u =>
+                u.Id == viewModel.Id &&
+                u.BenutzerId == benutzerId);
+
+        if (ueberweisung == null)
+        {
+            return NotFound();
+        }
+
+        bool quellkontoExistiert = await _context.Konten
+            .AnyAsync(k => k.Id == viewModel.QuellkontoId
+                         && k.BenutzerId == benutzerId);
+
+        bool zielkontoExistiert = await _context.Konten
+            .AnyAsync(k => k.Id == viewModel.ZielkontoId
+                         && k.BenutzerId == benutzerId);
+
+        if (!quellkontoExistiert)
+        {
+            ModelState.AddModelError(
+                nameof(viewModel.QuellkontoId),
+                "Bitte wählen Sie ein gültiges Quellkonto.");
+        }
+
+        if (!zielkontoExistiert)
+        {
+            ModelState.AddModelError(
+                nameof(viewModel.ZielkontoId),
+                "Bitte wählen Sie ein gültiges Zielkonto.");
+        }
+
+        if (viewModel.QuellkontoId == viewModel.ZielkontoId)
+        {
+            ModelState.AddModelError(
+                nameof(viewModel.ZielkontoId),
+                "Quellkonto und Zielkonto müssen unterschiedlich sein.");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            await FormularListenLaden(viewModel, benutzerId);
+            return View("Form", viewModel);
+        }
+
+        ueberweisung.Betrag = viewModel.Betrag;
+        ueberweisung.Datum = viewModel.Datum;
+        ueberweisung.Beschreibung = viewModel.Beschreibung;
+        ueberweisung.QuellkontoId = viewModel.QuellkontoId;
+        ueberweisung.ZielkontoId = viewModel.ZielkontoId;
+
+        await _context.SaveChangesAsync();
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    // GET: Ueberweisung/Delete/5
+    public async Task<IActionResult> Delete(int id)
+    {
+        string benutzerId = User.FindFirstValue(
+            ClaimTypes.NameIdentifier)!;
+
+        var ueberweisung = await _context.Ueberweisungen
+            .Include(u => u.Quellkonto)
+            .Include(u => u.Zielkonto)
+            .FirstOrDefaultAsync(u =>
+                u.Id == id &&
+                u.BenutzerId == benutzerId);
+
+        if (ueberweisung == null)
+        {
+            return NotFound();
+        }
+
+        return View(ueberweisung);
+    }
+
+    // POST: Ueberweisung/Delete/5
+    [HttpPost]
+    [ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        string benutzerId = User.FindFirstValue(
+            ClaimTypes.NameIdentifier)!;
+
+        var ueberweisung = await _context.Ueberweisungen
+            .FirstOrDefaultAsync(u =>
+                u.Id == id &&
+                u.BenutzerId == benutzerId);
+
+        if (ueberweisung == null)
+        {
+            return NotFound();
+        }
+
+        _context.Ueberweisungen.Remove(ueberweisung);
+
+        await _context.SaveChangesAsync();
+
+        return RedirectToAction(nameof(Index));
+    }
+}
