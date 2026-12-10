@@ -1,22 +1,27 @@
-﻿using System.Security.Claims;
+﻿using System.Globalization;
+using System.Security.Claims;
 using Finanzuebersicht.Daten;
 using Finanzuebersicht.Models;
 using Finanzuebersicht.Models.ViewModels;
+using Finanzuebersicht.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
-using System.Globalization;
 
 namespace Finanzuebersicht.Controllers;
 [Authorize]
 public class BuchungController : Controller
 {
     private readonly FinanzDbContext _context;
+    private readonly KontoService _kontoService;
 
-    public BuchungController(FinanzDbContext context)
+    public BuchungController(
+        FinanzDbContext context,
+        KontoService kontoService)
     {
         _context = context;
+        _kontoService = kontoService;
     }
     private (DateTime Start, DateTime Ende) ZeitraumBerechnen(
     BuchungIndexViewModel model)
@@ -125,42 +130,10 @@ public class BuchungController : Controller
         }
 
         // Aktuelle Kontostände berechnen
-        var buchungenAlle = await _context.Buchungen
-            .Include(b => b.Kategorie)
-            .Where(b => b.BenutzerId == benutzerId)
-            .ToListAsync();
+        await _kontoService.AktuelleKontostaendeBerechnenAsync(
+            konten,
+            benutzerId);
 
-        var ueberweisungenAlle = await _context.Ueberweisungen
-            .Where(u => u.BenutzerId == benutzerId)
-            .ToListAsync();
-
-        foreach (var konto in konten)
-        {
-            decimal einnahmen = buchungenAlle
-                .Where(b => b.KontoId == konto.Id
-                         && b.Kategorie?.Typ == Buchungstyp.Einnahme)
-                .Sum(b => b.Betrag);
-
-            decimal ausgaben = buchungenAlle
-                .Where(b => b.KontoId == konto.Id
-                         && b.Kategorie?.Typ == Buchungstyp.Ausgabe)
-                .Sum(b => b.Betrag);
-
-            decimal eingehendeUeberweisungen = ueberweisungenAlle
-                .Where(u => u.ZielkontoId == konto.Id)
-                .Sum(u => u.Betrag);
-
-            decimal ausgehendeUeberweisungen = ueberweisungenAlle
-                .Where(u => u.QuellkontoId == konto.Id)
-                .Sum(u => u.Betrag);
-
-            konto.AktuellerKontostand =
-                konto.Anfangsstand
-                + einnahmen
-                - ausgaben
-                + eingehendeUeberweisungen
-                - ausgehendeUeberweisungen;
-        }
 
         // Buchungen des aktuellen Benutzers laden
         var abfrage = _context.Buchungen

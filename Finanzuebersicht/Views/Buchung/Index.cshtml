@@ -206,70 +206,14 @@
         </div>
     </div>
 </form>
-<div class="modal fade" id="kontenModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
+@await Html.PartialAsync(
+    "_KontoAuswahlModal",
+    new Finanzuebersicht.Models.ViewModels.KontoAuswahlViewModel
+    {
+        Konten = Model.Konten,
+        AusgewaehlteKontoIds = Model.AusgewaehlteKontoIds
+    })
 
-            <div class="modal-header">
-                <h5 class="modal-title">Konten auswählen</h5>
-                <button type="button"
-                        class="btn-close"
-                        data-bs-dismiss="modal">
-                </button>
-            </div>
-
-            <div class="modal-body">
-
-                <div class="form-check mb-3">
-                    <input type="checkbox"
-                           class="form-check-input"
-                           id="alleKonten"
-                           checked="@(Model.AusgewaehlteKontoIds.Count == Model.Konten.Count)" />
-
-                    <label class="form-check-label"
-                           for="alleKonten">
-                        Alle Konten auswählen
-                    </label>
-                </div>
-
-                <hr />
-
-                @foreach (var konto in Model.Konten)
-                {
-                    <div class="form-check mb-3">
-                        <input type="checkbox"
-                               class="form-check-input konto-checkbox"
-                               name="AusgewaehlteKontoIds"
-                               value="@konto.Id"
-                               id="konto_@konto.Id"
-                               checked="@Model.AusgewaehlteKontoIds.Contains(konto.Id)" />
-
-                        <label class="form-check-label"
-                               for="konto_@konto.Id">
-                            <div>
-                                <strong>@konto.Name</strong>
-                            </div>
-                            <small class="text-muted">
-                                Aktueller Kontostand:
-                                @konto.AktuellerKontostand.ToString("N2") €
-                            </small>
-                        </label>
-                    </div>
-                }
-
-            </div>
-
-            <div class="modal-footer">
-                <button type="button" id="kontenUebernehmen"
-                        class="btn btn-primary"
-                        data-bs-dismiss="modal">
-                    Übernehmen
-                </button>
-            </div>
-
-        </div>
-    </div>
-</div>
 <div class="modal fade" id="kategorienModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">

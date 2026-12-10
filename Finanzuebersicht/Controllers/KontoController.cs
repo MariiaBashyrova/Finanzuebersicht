@@ -1,6 +1,7 @@
 ﻿using System.Security.Claims;
 using Finanzuebersicht.Daten;
 using Finanzuebersicht.Models;
+using Finanzuebersicht.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -11,10 +12,14 @@ namespace Finanzuebersicht.Controllers;
 public class KontoController : Controller
 {
     private readonly FinanzDbContext _context;
+    private readonly KontoService _kontoService;
 
-    public KontoController(FinanzDbContext context)
+    public KontoController(
+        FinanzDbContext context,
+        KontoService kontoService)
     {
         _context = context;
+        _kontoService = kontoService;
     }
 
     public async Task<IActionResult> Index()
@@ -31,44 +36,13 @@ public class KontoController : Controller
             .Where(k => k.BenutzerId == benutzerId)
             .ToListAsync();
 
-        var buchungen = await _context.Buchungen
-            .Where(b => b.BenutzerId == benutzerId)
-            .Include(b => b.Kategorie)
-            .ToListAsync();
-
-        var ueberweisungen = await _context.Ueberweisungen
-            .Where(u => u.BenutzerId == benutzerId)
-            .ToListAsync();
-
-        foreach (var konto in konten)
-        {
-            var einnahmen = buchungen
-                .Where(b => b.KontoId == konto.Id
-                    && b.Kategorie.Typ == Buchungstyp.Einnahme)
-                .Sum(b => b.Betrag);
-
-            var ausgaben = buchungen
-                .Where(b => b.KontoId == konto.Id
-                    && b.Kategorie.Typ == Buchungstyp.Ausgabe)
-                .Sum(b => b.Betrag);
-
-            var eingehendeUeberweisungen = ueberweisungen
-                .Where(u => u.ZielkontoId == konto.Id)
-                .Sum(u => u.Betrag);
-
-            var ausgehendeUeberweisungen = ueberweisungen
-                .Where(u => u.QuellkontoId == konto.Id)
-                .Sum(u => u.Betrag);
-
-            konto.AktuellerKontostand =
-                konto.Anfangsstand
-                + einnahmen
-                - ausgaben
-                + eingehendeUeberweisungen
-                - ausgehendeUeberweisungen;
-        }
+        await _kontoService.AktuelleKontostaendeBerechnenAsync(
+         konten,
+         benutzerId);
 
         return View(konten);
+
+       
     }
 
     [HttpGet]

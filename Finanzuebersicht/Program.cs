@@ -1,13 +1,14 @@
+using System.Globalization;
 using Finanzuebersicht.Daten;
 using Finanzuebersicht.Models;
+using Finanzuebersicht.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore;
-using System.Globalization;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
-
+builder.Services.AddScoped<KontoService>();
 builder.Services.AddDbContext<FinanzDbContext>(options =>
     options.UseSqlite(
         builder.Configuration.GetConnectionString("FinanzDatenbank")));

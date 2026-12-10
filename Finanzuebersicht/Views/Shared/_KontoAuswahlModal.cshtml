@@ -1,0 +1,61 @@
+﻿@model Finanzuebersicht.Models.ViewModels.KontoAuswahlViewModel
+
+<div class="modal fade" id="kontenModal" tabindex="-1"
+     aria-labelledby="kontenModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="kontenModalLabel">
+                    Konten auswählen
+                </h5>
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <div class="form-check mb-3">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           id="alleKonten" />
+                    <label class="form-check-label" for="alleKonten">
+                        Alle Konten auswählen
+                    </label>
+                </div>
+
+                <hr />
+
+                @foreach (var konto in Model.Konten)
+                {
+                    <div class="form-check mb-2">
+                        <input class="form-check-input konto-checkbox"
+                               type="checkbox"
+                               value="@konto.Id"
+                               id="konto_@konto.Id"
+                               checked="@Model.AusgewaehlteKontoIds.Contains(konto.Id)" />
+
+                        <label class="form-check-label"
+                               for="konto_@konto.Id">
+                            @konto.Name
+                            <span class="text-muted ms-2">
+                                (@konto.AktuellerKontostand.ToString("N2") €)
+                            </span>
+                        </label>
+                    </div>
+                }
+
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary"
+                        id="kontenUebernehmen"
+                        data-bs-dismiss="modal">
+                    Übernehmen
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>

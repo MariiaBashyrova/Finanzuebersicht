@@ -3,6 +3,7 @@ using System.Security.Claims;
 using Finanzuebersicht.Daten;
 using Finanzuebersicht.Models;
 using Finanzuebersicht.Models.ViewModels;
+using Finanzuebersicht.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -14,10 +15,14 @@ namespace Finanzuebersicht.Controllers;
 public class UeberweisungController : Controller
 {
     private readonly FinanzDbContext _context;
+    private readonly KontoService _kontoService;
 
-    public UeberweisungController(FinanzDbContext context)
+    public UeberweisungController(
+        FinanzDbContext context,
+        KontoService kontoService)
     {
         _context = context;
+        _kontoService = kontoService;
     }
 
     // GET: Ueberweisung
@@ -36,6 +41,9 @@ public class UeberweisungController : Controller
             .Where(k => k.BenutzerId == benutzerId)
             .OrderBy(k => k.Name)
             .ToListAsync();
+
+        await _kontoService.AktuelleKontostaendeBerechnenAsync(
+            filter.Konten, benutzerId);
 
         // Beim ersten Aufruf alle Konten auswählen
         if (!filter.AuswahlInitialisiert)
