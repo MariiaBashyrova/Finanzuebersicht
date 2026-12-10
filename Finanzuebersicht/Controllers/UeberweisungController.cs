@@ -16,13 +16,16 @@ public class UeberweisungController : Controller
 {
     private readonly FinanzDbContext _context;
     private readonly KontoService _kontoService;
+    private readonly ZeitraumService _zeitraumService;
 
     public UeberweisungController(
         FinanzDbContext context,
-        KontoService kontoService)
+        KontoService kontoService,
+        ZeitraumService zeitraumService)
     {
         _context = context;
         _kontoService = kontoService;
+        _zeitraumService = zeitraumService;
     }
 
     // GET: Ueberweisung
@@ -34,7 +37,7 @@ public class UeberweisungController : Controller
             ClaimTypes.NameIdentifier)!;
 
         // Zeitraum bestimmen
-        var (start, ende) = ZeitraumBerechnen(filter);
+        var (start, ende) = _zeitraumService.Berechnen(filter);
 
         // Konten des Benutzers laden
         filter.Konten = await _context.Konten
@@ -80,64 +83,7 @@ public class UeberweisungController : Controller
         return View(filter);
     }
 
-    private (DateTime Start, DateTime Ende) ZeitraumBerechnen(
-        UeberweisungIndexViewModel model)
-    {
-        switch (model.ZeitraumTyp)
-        {
-            case "Woche":
-                {
-                    if (model.Jahr < 1 ||
-                        model.Kalenderwoche < 1 ||
-                        model.Kalenderwoche > ISOWeek.GetWeeksInYear(model.Jahr))
-                    {
-                        throw new ArgumentException("Ungültige Kalenderwoche.");
-                    }
-
-                    DateTime start = ISOWeek.ToDateTime(
-                        model.Jahr,
-                        model.Kalenderwoche,
-                        DayOfWeek.Monday);
-
-                    return (start, start.AddDays(7));
-                }
-
-            case "Monat":
-                {
-                    if (model.Monat < 1 || model.Monat > 12)
-                        throw new ArgumentException("Ungültiger Monat.");
-
-                    DateTime start = new DateTime(model.Jahr, model.Monat, 1);
-
-                    return (start, start.AddMonths(1));
-                }
-
-            case "Jahr":
-                {
-                    DateTime start = new DateTime(model.Jahr, 1, 1);
-
-                    return (start, start.AddYears(1));
-                }
-
-            case "Zeitraum":
-                {
-                    DateTime start = model.VonDatum?.Date ?? DateTime.Today;
-                    DateTime ende = model.BisDatum?.Date ?? DateTime.Today;
-
-                    if (start > ende)
-                    {
-                        throw new ArgumentException(
-                            "Das Startdatum darf nicht nach dem Enddatum liegen.");
-                    }
-
-                    return (start, ende.AddDays(1));
-                }
-
-            default:
-                throw new ArgumentException("Ungültiger Zeitraumtyp.");
-        }
-    }
-
+    
 
     private async Task FormularListenLaden(
     UeberweisungFormViewModel viewModel,

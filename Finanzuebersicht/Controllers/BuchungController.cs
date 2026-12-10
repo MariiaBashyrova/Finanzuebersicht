@@ -15,87 +15,19 @@ public class BuchungController : Controller
 {
     private readonly FinanzDbContext _context;
     private readonly KontoService _kontoService;
+    private readonly ZeitraumService _zeitraumService;
 
     public BuchungController(
-        FinanzDbContext context,
-        KontoService kontoService)
+    FinanzDbContext context,
+    KontoService kontoService,
+    ZeitraumService zeitraumService)
     {
         _context = context;
         _kontoService = kontoService;
+        _zeitraumService = zeitraumService;
     }
-    private (DateTime Start, DateTime Ende) ZeitraumBerechnen(
-    BuchungIndexViewModel model)
-    {
-        switch (model.ZeitraumTyp)
-        {
-            case "Woche":
-                {
-                    if (model.Kalenderwoche < 1 ||
-                        model.Kalenderwoche > 53 ||
-                        model.Jahr < 1)
-                    {
-                        throw new ArgumentException(
-                            "Ungültige Kalenderwoche.");
-                    }
 
-                    DateTime start = ISOWeek.ToDateTime(
-                        model.Jahr,
-                        model.Kalenderwoche,
-                        DayOfWeek.Monday);
-
-                    return (start, start.AddDays(7));
-                }
-
-            case "Monat":
-                {
-                    if (model.Monat < 1 || model.Monat > 12)
-                    {
-                        throw new ArgumentException(
-                            "Ungültiger Monat.");
-                    }
-
-                    DateTime start = new DateTime(
-                        model.Jahr,
-                        model.Monat,
-                        1);
-
-                    return (start, start.AddMonths(1));
-                }
-
-            case "Jahr":
-                {
-                    DateTime start = new DateTime(
-                        model.Jahr,
-                        1,
-                        1);
-
-                    return (start, start.AddYears(1));
-                }
-
-            case "Zeitraum":
-                {
-                    // Falls noch keine Daten ausgewählt wurden
-                    DateTime start = model.VonDatum?.Date
-                        ?? DateTime.Today;
-
-                    DateTime ende = model.BisDatum?.Date
-                        ?? DateTime.Today;
-
-                    if (start > ende)
-                    {
-                        throw new ArgumentException(
-                            "Das Startdatum darf nicht nach dem Enddatum liegen.");
-                    }
-
-                    return (start, ende.AddDays(1));
-                }
-
-            default:
-                throw new ArgumentException(
-                    "Ungültiger Zeitraumtyp.");
-        }
-    }
-    // GET: Buchung
+   
     // GET: Buchung
     public async Task<IActionResult> Index(BuchungIndexViewModel filter)
     {
@@ -104,7 +36,7 @@ public class BuchungController : Controller
 
         // Zeitraum berechnen
         (DateTime startDatum, DateTime endDatum) =
-            ZeitraumBerechnen(filter);
+             _zeitraumService.Berechnen(filter);
 
         // Konten des aktuellen Benutzers laden
         var konten = await _context.Konten

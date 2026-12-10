@@ -8,7 +8,10 @@ using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+
 builder.Services.AddScoped<KontoService>();
+builder.Services.AddScoped<ZeitraumService>();
+
 builder.Services.AddDbContext<FinanzDbContext>(options =>
     options.UseSqlite(
         builder.Configuration.GetConnectionString("FinanzDatenbank")));
