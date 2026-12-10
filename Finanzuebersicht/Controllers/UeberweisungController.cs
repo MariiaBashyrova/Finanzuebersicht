@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+﻿using System.Globalization;
+using System.Security.Claims;
 using Finanzuebersicht.Daten;
 using Finanzuebersicht.Models;
 using Finanzuebersicht.Models.ViewModels;
@@ -20,20 +21,115 @@ public class UeberweisungController : Controller
     }
 
     // GET: Ueberweisung
-    public async Task<IActionResult> Index()
+
+    public async Task<IActionResult> Index(
+        UeberweisungIndexViewModel filter)
     {
         string benutzerId = User.FindFirstValue(
             ClaimTypes.NameIdentifier)!;
 
-        var ueberweisungen = await _context.Ueberweisungen
+        // Zeitraum bestimmen
+        var (start, ende) = ZeitraumBerechnen(filter);
+
+        // Konten des Benutzers laden
+        filter.Konten = await _context.Konten
+            .Where(k => k.BenutzerId == benutzerId)
+            .OrderBy(k => k.Name)
+            .ToListAsync();
+
+        // Beim ersten Aufruf alle Konten auswählen
+        if (!filter.AuswahlInitialisiert)
+        {
+            filter.AusgewaehlteKontoIds = filter.Konten
+                .Select(k => k.Id)
+                .ToList();
+        }
+
+        // Überweisungen des Benutzers laden
+        var query = _context.Ueberweisungen
             .Include(u => u.Quellkonto)
             .Include(u => u.Zielkonto)
             .Where(u => u.BenutzerId == benutzerId)
+            .Where(u => u.Datum >= start && u.Datum < ende);
+
+        // Nach ausgewählten Konten filtern
+        if (filter.AusgewaehlteKontoIds.Any())
+        {
+            query = query.Where(u =>
+                filter.AusgewaehlteKontoIds.Contains(u.QuellkontoId) ||
+                filter.AusgewaehlteKontoIds.Contains(u.ZielkontoId));
+        }
+        else
+        {
+            // Kein Konto ausgewählt: keine Überweisungen anzeigen
+            query = query.Where(u => false);
+        }
+
+        filter.Ueberweisungen = await query
             .OrderByDescending(u => u.Datum)
             .ToListAsync();
 
-        return View(ueberweisungen);
+        return View(filter);
     }
+
+    private (DateTime Start, DateTime Ende) ZeitraumBerechnen(
+        UeberweisungIndexViewModel model)
+    {
+        switch (model.ZeitraumTyp)
+        {
+            case "Woche":
+                {
+                    if (model.Jahr < 1 ||
+                        model.Kalenderwoche < 1 ||
+                        model.Kalenderwoche > ISOWeek.GetWeeksInYear(model.Jahr))
+                    {
+                        throw new ArgumentException("Ungültige Kalenderwoche.");
+                    }
+
+                    DateTime start = ISOWeek.ToDateTime(
+                        model.Jahr,
+                        model.Kalenderwoche,
+                        DayOfWeek.Monday);
+
+                    return (start, start.AddDays(7));
+                }
+
+            case "Monat":
+                {
+                    if (model.Monat < 1 || model.Monat > 12)
+                        throw new ArgumentException("Ungültiger Monat.");
+
+                    DateTime start = new DateTime(model.Jahr, model.Monat, 1);
+
+                    return (start, start.AddMonths(1));
+                }
+
+            case "Jahr":
+                {
+                    DateTime start = new DateTime(model.Jahr, 1, 1);
+
+                    return (start, start.AddYears(1));
+                }
+
+            case "Zeitraum":
+                {
+                    DateTime start = model.VonDatum?.Date ?? DateTime.Today;
+                    DateTime ende = model.BisDatum?.Date ?? DateTime.Today;
+
+                    if (start > ende)
+                    {
+                        throw new ArgumentException(
+                            "Das Startdatum darf nicht nach dem Enddatum liegen.");
+                    }
+
+                    return (start, ende.AddDays(1));
+                }
+
+            default:
+                throw new ArgumentException("Ungültiger Zeitraumtyp.");
+        }
+    }
+
 
     private async Task FormularListenLaden(
     UeberweisungFormViewModel viewModel,
