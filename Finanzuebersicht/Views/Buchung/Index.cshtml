@@ -1,5 +1,6 @@
 ﻿@model Finanzuebersicht.Models.ViewModels.BuchungIndexViewModel
 @using Finanzuebersicht.Models
+@using System.Globalization
 
 @{
     ViewData["Title"] = Model.Typ == Buchungstyp.Einnahme
@@ -10,12 +11,7 @@
 <h1>@ViewData["Title"]</h1>
 
 <div class="mb-3">
-    <a asp-controller="Buchung"
-       asp-action="Index"
-       asp-route-typ="Einnahme"
-       class="btn btn-success">
-        Einnahmen
-    </a>
+   
 
     <a asp-controller="Buchung"
        asp-action="Index"
@@ -23,58 +19,317 @@
        class="btn btn-danger">
         Ausgaben
     </a>
+    <a asp-controller="Buchung"
+       asp-action="Index"
+       asp-route-typ="Einnahme"
+       class="btn btn-success">
+        Einnahmen
+    </a>
 </div>
 
 <!-- Filter -->
-<div class="card mb-4">
-    <div class="card-header">
-        Filter
+<<form asp-controller="Buchung"
+       asp-action="Index"
+       method="get"
+       id="filterForm">
+
+    <input type="hidden" asp-for="Typ" />
+    <input type="hidden" asp-for="AuswahlInitialisiert"
+           value="true" />
+    <div id="kontoFilterInputs"></div>
+    <div id="kategorieFilterInputs"></div>
+    <div class="card mb-4">
+        <div class="card-header">
+            Filter
+        </div>
+
+        <div class="card-body">
+            <div class="row">
+
+                <!-- Zeitraumtyp -->
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Zeitraumtyp</label>
+
+                    <select asp-for="ZeitraumTyp"
+                            class="form-select"
+                            onchange="this.form.submit()">
+                        <option value="Woche">Woche</option>
+                        <option value="Monat">Monat</option>
+                        <option value="Jahr">Jahr</option>
+                        <option value="Zeitraum">Zeitraum</option>
+                    </select>
+                </div>
+
+                <!-- Jahr -->
+                @if (Model.ZeitraumTyp != "Zeitraum")
+                {
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="Jahr" class="form-label">
+                            Jahr
+                        </label>
+
+                        <select asp-for="Jahr" class="form-select">
+                            @for (int jahr = DateTime.Today.Year - 5;
+                                                    jahr <= DateTime.Today.Year + 1;
+                                                    jahr++)
+                            {
+                                <option value="@jahr">@jahr</option>
+                            }
+                        </select>
+                    </div>
+                }
+
+                <!-- Monat -->
+                @if (Model.ZeitraumTyp == "Monat")
+                {
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="Monat" class="form-label">
+                            Monat
+                        </label>
+
+                        <select asp-for="Monat" class="form-select">
+                            @for (int monat = 1; monat <= 12; monat++)
+                            {
+                                <option value="@monat">
+                                    @(CultureInfo.GetCultureInfo("de-DE")
+                                                                .DateTimeFormat.GetMonthName(monat))
+                            </option>
+                                                }
+                        </select>
+                    </div>
+                }
+
+                <!-- Kalenderwoche -->
+                @if (Model.ZeitraumTyp == "Woche")
+                {
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="Kalenderwoche"
+                               class="form-label">
+                            Kalenderwoche
+                        </label>
+
+                        <select asp-for="Kalenderwoche"
+                                class="form-select">
+                            @for (int woche = 1; woche <= 53; woche++)
+                            {
+                                <option value="@woche">
+                                    KW @woche
+                                </option>
+                            }
+                        </select>
+                    </div>
+                }
+
+                <!-- Benutzerdefinierter Zeitraum -->
+                @if (Model.ZeitraumTyp == "Zeitraum")
+                {
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="VonDatum" class="form-label">
+                            Von
+                        </label>
+
+                        <input asp-for="VonDatum"
+                               type="date"
+                               class="form-control" />
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="BisDatum" class="form-label">
+                            Bis
+                        </label>
+
+                        <input asp-for="BisDatum"
+                               type="date"
+                               class="form-control" />
+                    </div>
+                }
+
+            </div>
+
+            <div class="row">
+
+                <!-- Konten -->
+                <div class="col-md-6 mb-3">
+                 @*    <label class="form-label">Konten</label> *@
+
+                    <div class="input-group">
+                        <input type="text"
+                               class="form-control"
+                               readonly
+                               value="@(Model.AusgewaehlteKontoIds.Count == Model.Konten.Count
+                                                   ? "Alle Konten"
+                                                   : $"{Model.AusgewaehlteKontoIds.Count} Konten ausgewählt")" />
+
+                        <button type="button"
+                                class="btn btn-outline-primary"
+                                data-bs-toggle="modal"
+                                data-bs-target="#kontenModal">
+                            Auswählen
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kategorien -->
+                <div class="col-md-6 mb-3">
+                   @*  <label class="form-label">Kategorien</label> *@
+
+                    <div class="input-group">
+                        <input type="text"
+                               class="form-control"
+                               readonly
+                               value="@(Model.AusgewaehlteKategorieIds.Count == Model.Kategorien.Count
+                                                   ? "Alle Kategorien"
+                                                   : $"{Model.AusgewaehlteKategorieIds.Count} Kategorien ausgewählt")" />
+
+                        <button type="button"
+                                class="btn btn-outline-primary"
+                                data-bs-toggle="modal"
+                                data-bs-target="#kategorienModal">
+                            Auswählen
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+           @*  <button type="submit" class="btn btn-primary">
+                Filtern
+            </button>
+
+            <a asp-controller="Buchung"
+               asp-action="Index"
+               asp-route-typ="@Model.Typ"
+               class="btn btn-secondary">
+                Zurücksetzen
+            </a> *@
+
+        </div>
     </div>
+</form>
+<div class="modal fade" id="kontenModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
 
-    <div class="card-body">
-        <div class="row">
-
-            <div class="col-md-4 mb-3">
-                <label class="form-label">Zeitraum</label>
-                <select class="form-select" disabled>
-                    <option>Alle</option>
-                    <option>Heute</option>
-                    <option>Diese Woche</option>
-                    <option>Dieser Monat</option>
-                    <option>Dieses Jahr</option>
-                </select>
+            <div class="modal-header">
+                <h5 class="modal-title">Konten auswählen</h5>
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+                </button>
             </div>
 
-            <div class="col-md-4 mb-3">
-                <label class="form-label">Konto</label>
-                <select class="form-select" disabled>
-                    <option>Alle Konten</option>
-                    @foreach (var konto in Model.Konten)
-                    {
-                        <option>@konto.Name</option>
-                    }
-                </select>
+            <div class="modal-body">
+
+                <div class="form-check mb-3">
+                    <input type="checkbox"
+                           class="form-check-input"
+                           id="alleKonten"
+                           checked="@(Model.AusgewaehlteKontoIds.Count == Model.Konten.Count)" />
+
+                    <label class="form-check-label"
+                           for="alleKonten">
+                        Alle Konten auswählen
+                    </label>
+                </div>
+
+                <hr />
+
+                @foreach (var konto in Model.Konten)
+                {
+                    <div class="form-check mb-3">
+                        <input type="checkbox"
+                               class="form-check-input konto-checkbox"
+                               name="AusgewaehlteKontoIds"
+                               value="@konto.Id"
+                               id="konto_@konto.Id"
+                               checked="@Model.AusgewaehlteKontoIds.Contains(konto.Id)" />
+
+                        <label class="form-check-label"
+                               for="konto_@konto.Id">
+                            <div>
+                                <strong>@konto.Name</strong>
+                            </div>
+                            <small class="text-muted">
+                                Aktueller Kontostand:
+                                @konto.AktuellerKontostand.ToString("N2") €
+                            </small>
+                        </label>
+                    </div>
+                }
+
             </div>
 
-            <div class="col-md-4 mb-3">
-                <label class="form-label">Kategorie</label>
-                <select class="form-select" disabled>
-                    <option>Alle Kategorien</option>
-                    @foreach (var kategorie in Model.Kategorien)
-                    {
-                        <option>@kategorie.Name</option>
-                    }
-                </select>
+            <div class="modal-footer">
+                <button type="button" id="kontenUebernehmen"
+                        class="btn btn-primary"
+                        data-bs-dismiss="modal">
+                    Übernehmen
+                </button>
             </div>
 
         </div>
-
-        <button class="btn btn-primary" disabled>
-            Filtern
-        </button>
     </div>
 </div>
+<div class="modal fade" id="kategorienModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
 
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    Kategorien auswählen
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+                </button>
+            </div>
+
+            <div class="modal-body">
+
+                <div class="form-check mb-3">
+                    <input type="checkbox"
+                           class="form-check-input"
+                           id="alleKategorien"
+                           checked="@(Model.AusgewaehlteKategorieIds.Count == Model.Kategorien.Count)" />
+
+                    <label class="form-check-label"
+                           for="alleKategorien">
+                        Alle Kategorien auswählen
+                    </label>
+                </div>
+
+                <hr />
+
+                @foreach (var kategorie in Model.Kategorien)
+                {
+                    <div class="form-check mb-3">
+                        <input type="checkbox"
+                               class="form-check-input kategorie-checkbox"
+                               value="@kategorie.Id"
+                               id="kategorie_@kategorie.Id"
+                               checked="@Model.AusgewaehlteKategorieIds.Contains(kategorie.Id)" />
+
+                        <label class="form-check-label"
+                               for="kategorie_@kategorie.Id">
+                            @kategorie.Name
+                        </label>
+                    </div>
+                }
+
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" id="kategorienUebernehmen"
+                        class="btn btn-primary"
+                        data-bs-dismiss="modal">
+                    Übernehmen
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
 <div class="mb-3">
     <a asp-controller="Buchung"
        asp-action="Create"
@@ -83,7 +338,12 @@
         + Neue Buchung
     </a>
 </div>
-
+<div class="mb-3">
+    <strong>
+        Gesamtsumme:
+        @Model.GesamtSumme.ToString("N2") €
+    </strong>
+</div>
 <!-- Buchungen nach Tagen -->
 @if (Model.Tage.Count == 0)
 {
@@ -106,7 +366,7 @@ else
 
             <div class="card-body p-0">
                 <table class="table table-striped mb-0">
-                    <thead>
+                  @*   <thead>
                         <tr>
                             <th>Beschreibung</th>
                             <th>Konto</th>
@@ -114,7 +374,7 @@ else
                             <th class="text-end">Betrag</th>
                             <th class="text-end">Aktionen</th>
                         </tr>
-                    </thead>
+                    </thead> *@
 
                     <tbody>
                         @foreach (var buchung in tag.Buchungen)
@@ -158,4 +418,137 @@ else
 
         </div>
     }
+}
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+               document.addEventListener("DOMContentLoaded", function () {
+
+            const form = document.getElementById("filterForm");
+
+            const kontoInputs = document.getElementById("kontoFilterInputs");
+            const kategorieInputs = document.getElementById("kategorieFilterInputs");
+
+            const kontoCheckboxes = document.querySelectorAll(".konto-checkbox");
+            const kategorieCheckboxes = document.querySelectorAll(".kategorie-checkbox");
+
+            const alleKonten = document.getElementById("alleKonten");
+            const alleKategorien = document.getElementById("alleKategorien");
+
+            function aktualisiereAuswahl(
+                checkboxen,
+                alleCheckbox,
+                inputContainer,
+                parameterName) {
+
+                const ausgewaehlt = Array.from(checkboxen)
+                    .filter(cb => cb.checked);
+
+                inputContainer.innerHTML = "";
+
+                ausgewaehlt.forEach(cb => {
+                    const input = document.createElement("input");
+
+                    input.type = "hidden";
+                    input.name = parameterName;
+                    input.value = cb.value;
+
+                    inputContainer.appendChild(input);
+                });
+
+                alleCheckbox.checked =
+                    ausgewaehlt.length === checkboxen.length;
+
+                alleCheckbox.indeterminate =
+                    ausgewaehlt.length > 0 &&
+                    ausgewaehlt.length < checkboxen.length;
+            }
+
+            function auswahlVorbereiten() {
+                aktualisiereAuswahl(
+                    kontoCheckboxes,
+                    alleKonten,
+                    kontoInputs,
+                    "AusgewaehlteKontoIds");
+
+                aktualisiereAuswahl(
+                    kategorieCheckboxes,
+                    alleKategorien,
+                    kategorieInputs,
+                    "AusgewaehlteKategorieIds");
+            }
+
+            // Alle Konten auswählen
+            alleKonten.addEventListener("change", function () {
+                kontoCheckboxes.forEach(cb => {
+                    cb.checked = alleKonten.checked;
+                });
+            });
+
+            // Alle Kategorien auswählen
+            alleKategorien.addEventListener("change", function () {
+                kategorieCheckboxes.forEach(cb => {
+                    cb.checked = alleKategorien.checked;
+                });
+            });
+
+            // Auswahl übernehmen
+            document.getElementById("kontenUebernehmen")
+                .addEventListener("click", function () {
+                    auswahlVorbereiten();
+                    form.requestSubmit();
+                });
+
+            document.getElementById("kategorienUebernehmen")
+                .addEventListener("click", function () {
+                    auswahlVorbereiten();
+                    form.requestSubmit();
+                });
+
+            // Zeitraumtyp, Monat, Woche und Jahr automatisch anwenden
+            const automatischeFilter = [
+                "ZeitraumTyp",
+                "Jahr",
+                "Monat",
+                "Kalenderwoche"
+            ];
+
+            automatischeFilter.forEach(id => {
+                const element = document.getElementById(id);
+
+                if (element) {
+                    element.addEventListener("change", function () {
+                        auswahlVorbereiten();
+                        form.requestSubmit();
+                    });
+                }
+            });
+
+            // Freien Zeitraum erst anwenden, wenn beide Daten gültig sind
+            const vonDatum = document.getElementById("VonDatum");
+            const bisDatum = document.getElementById("BisDatum");
+
+            function zeitraumPruefen() {
+                if (!vonDatum.value || !bisDatum.value) {
+                    return;
+                }
+
+                if (vonDatum.value > bisDatum.value) {
+                    return;
+                }
+
+                auswahlVorbereiten();
+                form.requestSubmit();
+            }
+
+            if (vonDatum && bisDatum) {
+                vonDatum.addEventListener("change", zeitraumPruefen);
+                bisDatum.addEventListener("change", zeitraumPruefen);
+            }
+
+            // Initiale Auswahl vorbereiten
+            auswahlVorbereiten();
+        });
+    </script>
 }

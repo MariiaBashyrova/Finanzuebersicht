@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using System.Globalization;
 
 namespace Finanzuebersicht.Controllers;
 [Authorize]
@@ -17,19 +18,174 @@ public class BuchungController : Controller
     {
         _context = context;
     }
+    private (DateTime Start, DateTime Ende) ZeitraumBerechnen(
+    BuchungIndexViewModel model)
+    {
+        switch (model.ZeitraumTyp)
+        {
+            case "Woche":
+                {
+                    if (model.Kalenderwoche < 1 ||
+                        model.Kalenderwoche > 53 ||
+                        model.Jahr < 1)
+                    {
+                        throw new ArgumentException(
+                            "Ungültige Kalenderwoche.");
+                    }
+
+                    DateTime start = ISOWeek.ToDateTime(
+                        model.Jahr,
+                        model.Kalenderwoche,
+                        DayOfWeek.Monday);
+
+                    return (start, start.AddDays(7));
+                }
+
+            case "Monat":
+                {
+                    if (model.Monat < 1 || model.Monat > 12)
+                    {
+                        throw new ArgumentException(
+                            "Ungültiger Monat.");
+                    }
+
+                    DateTime start = new DateTime(
+                        model.Jahr,
+                        model.Monat,
+                        1);
+
+                    return (start, start.AddMonths(1));
+                }
+
+            case "Jahr":
+                {
+                    DateTime start = new DateTime(
+                        model.Jahr,
+                        1,
+                        1);
+
+                    return (start, start.AddYears(1));
+                }
+
+            case "Zeitraum":
+                {
+                    // Falls noch keine Daten ausgewählt wurden
+                    DateTime start = model.VonDatum?.Date
+                        ?? DateTime.Today;
+
+                    DateTime ende = model.BisDatum?.Date
+                        ?? DateTime.Today;
+
+                    if (start > ende)
+                    {
+                        throw new ArgumentException(
+                            "Das Startdatum darf nicht nach dem Enddatum liegen.");
+                    }
+
+                    return (start, ende.AddDays(1));
+                }
+
+            default:
+                throw new ArgumentException(
+                    "Ungültiger Zeitraumtyp.");
+        }
+    }
     // GET: Buchung
-    public async Task<IActionResult> Index(Buchungstyp typ)
+    // GET: Buchung
+    public async Task<IActionResult> Index(BuchungIndexViewModel filter)
     {
         string benutzerId = User.FindFirstValue(
             ClaimTypes.NameIdentifier)!;
 
-        var buchungen = await _context.Buchungen
+        // Zeitraum berechnen
+        (DateTime startDatum, DateTime endDatum) =
+            ZeitraumBerechnen(filter);
+
+        // Konten des aktuellen Benutzers laden
+        var konten = await _context.Konten
+            .Where(k => k.BenutzerId == benutzerId)
+            .OrderBy(k => k.Name)
+            .ToListAsync();
+
+        // Kategorien des aktuellen Benutzers laden
+        var kategorien = await _context.Kategorien
+            .Where(k => k.BenutzerId == benutzerId
+                     && k.Typ == filter.Typ)
+            .OrderBy(k => k.Name)
+            .ToListAsync();
+
+        // Bei der ersten Seitenladung alle Konten und Kategorien auswählen
+        if (!filter.AuswahlInitialisiert)
+        {
+            filter.AusgewaehlteKontoIds =
+                konten.Select(k => k.Id).ToList();
+
+            filter.AusgewaehlteKategorieIds =
+                kategorien.Select(k => k.Id).ToList();
+        }
+
+        // Aktuelle Kontostände berechnen
+        var buchungenAlle = await _context.Buchungen
+            .Include(b => b.Kategorie)
+            .Where(b => b.BenutzerId == benutzerId)
+            .ToListAsync();
+
+        var ueberweisungenAlle = await _context.Ueberweisungen
+            .Where(u => u.BenutzerId == benutzerId)
+            .ToListAsync();
+
+        foreach (var konto in konten)
+        {
+            decimal einnahmen = buchungenAlle
+                .Where(b => b.KontoId == konto.Id
+                         && b.Kategorie?.Typ == Buchungstyp.Einnahme)
+                .Sum(b => b.Betrag);
+
+            decimal ausgaben = buchungenAlle
+                .Where(b => b.KontoId == konto.Id
+                         && b.Kategorie?.Typ == Buchungstyp.Ausgabe)
+                .Sum(b => b.Betrag);
+
+            decimal eingehendeUeberweisungen = ueberweisungenAlle
+                .Where(u => u.ZielkontoId == konto.Id)
+                .Sum(u => u.Betrag);
+
+            decimal ausgehendeUeberweisungen = ueberweisungenAlle
+                .Where(u => u.QuellkontoId == konto.Id)
+                .Sum(u => u.Betrag);
+
+            konto.AktuellerKontostand =
+                konto.Anfangsstand
+                + einnahmen
+                - ausgaben
+                + eingehendeUeberweisungen
+                - ausgehendeUeberweisungen;
+        }
+
+        // Buchungen des aktuellen Benutzers laden
+        var abfrage = _context.Buchungen
             .Include(b => b.Konto)
             .Include(b => b.Kategorie)
-            .Where(b => b.BenutzerId == benutzerId && b.Kategorie.Typ == typ)
+            .Where(b =>
+                b.BenutzerId == benutzerId &&
+                b.Kategorie!.Typ == filter.Typ &&
+                b.Datum >= startDatum &&
+                b.Datum < endDatum);
+
+        // Konto filtern
+        abfrage = abfrage.Where(b =>
+            filter.AusgewaehlteKontoIds.Contains(b.KontoId));
+
+        // Kategorie filtern
+        abfrage = abfrage.Where(b =>
+            filter.AusgewaehlteKategorieIds.Contains(
+                b.KategorieId));
+
+        var buchungen = await abfrage
             .OrderByDescending(b => b.Datum)
             .ToListAsync();
-        // Buchungen nach Datum gruppieren
+
+        // Nach Datum gruppieren
         var tage = buchungen
             .GroupBy(b => b.Datum.Date)
             .Select(gruppe => new BuchungTagViewModel
@@ -40,24 +196,13 @@ public class BuchungController : Controller
             })
             .ToList();
 
-        // ViewModel für die Seite erstellen
-        var viewModel = new BuchungIndexViewModel
-        {
-            Typ = typ,
-            Tage = tage,
+        // ViewModel vervollständigen
+        filter.Tage = tage;
+        filter.GesamtSumme = buchungen.Sum(b => b.Betrag);
+        filter.Konten = konten;
+        filter.Kategorien = kategorien;
 
-            Konten = await _context.Konten
-                .Where(k => k.BenutzerId == benutzerId)
-                .OrderBy(k => k.Name)
-                .ToListAsync(),
-
-            Kategorien = await _context.Kategorien
-                .Where(k => k.BenutzerId == benutzerId
-                         && k.Typ == typ)
-                .OrderBy(k => k.Name)
-                .ToListAsync()
-        };
-        return View(viewModel);
+        return View(filter);
     }
 
     // GET: Buchung/Create
