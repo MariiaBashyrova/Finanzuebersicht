@@ -24,12 +24,44 @@
     <form method="get" asp-action="Index" id="filterForm">
 
         <input type="hidden" asp-for="Typ" />
+        <input type="hidden" asp-for="DiagrammDarstellung" />
 
         @await Html.PartialAsync("_ZeitraumFilter", Model)
 
-        <div class="mb-4">
+        <div class="d-flex align-items-center gap-2 flex-wrap mb-3">
 
-            @await Html.PartialAsync("_KontoFilter", Model)
+           
+                @await Html.PartialAsync("_KontoFilter", Model)
+            
+
+            <div class="btn-group flex-shrink-0 mb-4">
+                <button type="button"
+                        class="btn btn-sm @(Model.DiagrammDarstellung == "Kreis"
+                                            ? "btn-primary" : "btn-outline-primary")"
+                        onclick="diagrammWechseln('Kreis')">
+                    Kreisdiagramm
+                </button>
+
+                <button type="button"
+                        class="btn btn-sm @(Model.DiagrammDarstellung == "Verlauf"
+                                            ? "btn-primary" : "btn-outline-primary")"
+                        onclick="diagrammWechseln('Verlauf')">
+                    Verlauf
+                </button>
+            </div>
+
+            @if (Model.DiagrammDarstellung == "Verlauf")
+            {
+                <select asp-for="DiagrammIntervall"
+                        class="form-select form-select-sm mb-4"
+                        style="width: 115px;"
+                        onchange="this.form.requestSubmit()">
+                    <option value="Tage">Tage</option>
+                    <option value="Wochen">Wochen</option>
+                    <option value="Monate">Monate</option>
+                    <option value="Jahre">Jahre</option>
+                </select>
+            }
 
         </div>
 
@@ -37,7 +69,6 @@
                name="AuswahlInitialisiert"
                value="true" />
 
-       
     </form>
     @await Html.PartialAsync(
     "_KontoAuswahlModal",
@@ -74,16 +105,25 @@
     </div>
     <!-- Kategorien-Diagramm -->
     <div class="card mb-4">
-        <div class="card-header">
-            @(Model.Typ == Buchungstyp.Ausgabe
-                        ? "Ausgaben nach Kategorien"
-                        : "Einnahmen nach Kategorien")
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>Darstellung</span>
+
+           
         </div>
 
         <div class="card-body">
-            <div style="max-width: 550px; margin: auto;">
-                <canvas id="kategorienChart"></canvas>
-            </div>
+            @if (Model.DiagrammDarstellung == "Kreis")
+            {
+                <div style="max-width: 550px; margin: auto;">
+                    <canvas id="kategorienChart"></canvas>
+                </div>
+            }
+            else
+            {
+                <div style="max-width: 750px; margin: auto;">
+                    <canvas id="verlaufChart"></canvas>
+                </div>
+            }
         </div>
     </div>
     <!-- Kategorien -->
@@ -130,18 +170,30 @@
         const kategorien = @Html.Raw(
                     System.Text.Json.JsonSerializer.Serialize(
                             Model.Kategorien.Select(k => k.KategorieName)
-                    )
-            );
+                    ) );
 
-    const betraege = @Html.Raw(
+        const betraege = @Html.Raw(
                 System.Text.Json.JsonSerializer.Serialize(
                         Model.Kategorien.Select(k => k.Betrag)
                 )
         );
+        const diagrammBeschriftungen = @Html.Raw(
+                        System.Text.Json.JsonSerializer.Serialize(
+                                        Model.DiagrammBeschriftungen));
 
-    const ctx = document.getElementById("kategorienChart");
+        const diagrammWerte = @Html.Raw(
+                        System.Text.Json.JsonSerializer.Serialize(
+                                        Model.DiagrammWerte));
+
+         const darstellung = "@Model.DiagrammDarstellung";
+
+        if (darstellung === "Kreis")  {
+            const ctx = document.getElementById("kategorienChart");
+            
         Chart.register(ChartDataLabels);
+
         
+ 
         new Chart(ctx, {
             type: "pie",
             data: {
@@ -184,6 +236,41 @@
                     }
    
             }
-        });
+        }); }
+        else {
+            const ctx = document.getElementById("verlaufChart");
+            const istTagesansicht = "@Model.DiagrammIntervall" === "Tage";
+            new Chart(ctx, {
+                type: istTagesansicht ? "line" : "bar",
+                data: {
+                    labels: diagrammBeschriftungen,
+                    datasets: [{
+                        label: "Betrag",
+                        data: diagrammWerte,
+                        fill: false, borderWidth: 2,
+                        borderColor: "rgb(75, 192, 192)",
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: true
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+		}
+              function diagrammWechseln(typ) {
+            document.getElementById("DiagrammDarstellung").value = typ;
+            document.getElementById("filterForm").requestSubmit();
+        }
     </script>
 }

@@ -7,15 +7,20 @@ namespace Finanzuebersicht.Models.ViewModels
         // Einnahmen oder Ausgaben
         public Buchungstyp Typ { get; set; }
 
-       
-
+        public string DiagrammIntervall { get; set; } = "Monate";
+        public string DiagrammDarstellung { get; set; } = "Kreis";
         // Auswertung
         public List<AuswertungKategorieViewModel> Kategorien { get; set; } = new();
+        public List<int> AusgewaehlteKategorieIds { get; set; } = new();
 
+        public bool KategorieAuswahlInitialisiert { get; set; }
         public decimal GesamtBetrag { get; set; }
 
         public decimal DurchschnittProTag { get; set; }
 
         public int AnzahlTage { get; set; }
+        public List<string> DiagrammBeschriftungen { get; set; } = new();
+
+        public List<decimal> DiagrammWerte { get; set; } = new();
     }
 }
