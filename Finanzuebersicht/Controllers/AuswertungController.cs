@@ -29,6 +29,11 @@ public class AuswertungController : Controller
     {
         string benutzerId = User.FindFirstValue(
             ClaimTypes.NameIdentifier)!;
+
+        if (filter.Auswertungstyp == "Kontostand")
+        {
+            filter.DiagrammDarstellung = "Verlauf";
+        }
         if (!Request.Query.ContainsKey("Typ"))
         {
             filter.Typ = Buchungstyp.Ausgabe;
@@ -74,6 +79,24 @@ public class AuswertungController : Controller
                 .Where(b => b.Datum >= i.Start && b.Datum < i.Ende)
                 .Sum(b => b.Betrag))
             .ToList();
+
+        // Historische Kontostände berechnen
+        filter.KontostandWerte = new List<decimal>();
+
+        var ausgewaehlteKonten = filter.Konten
+            .Where(k => filter.AusgewaehlteKontoIds.Contains(k.Id))
+            .ToList();
+
+        foreach (var intervall in intervalle)
+        {
+            await _kontoService.AktuelleKontostaendeBerechnenAsync(
+                ausgewaehlteKonten,
+                benutzerId,
+                intervall.Start);
+
+            filter.KontostandWerte.Add(
+                ausgewaehlteKonten.Sum(k => k.AktuellerKontostand));
+        }
 
         // Buchungen nach Kategorien gruppieren
         filter.Kategorien = buchungen

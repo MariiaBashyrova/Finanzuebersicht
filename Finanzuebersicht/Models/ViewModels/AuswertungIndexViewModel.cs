@@ -4,6 +4,9 @@ namespace Finanzuebersicht.Models.ViewModels
 {
     public class AuswertungIndexViewModel : KontoZeitraumFilterViewModel
     {
+        
+        // Art der Auswertung
+        public string Auswertungstyp { get; set; } = "Buchungen";
         // Einnahmen oder Ausgaben
         public Buchungstyp Typ { get; set; }
 
@@ -22,5 +25,6 @@ namespace Finanzuebersicht.Models.ViewModels
         public List<string> DiagrammBeschriftungen { get; set; } = new();
 
         public List<decimal> DiagrammWerte { get; set; } = new();
+        public List<decimal> KontostandWerte { get; set; } = new();
     }
 }

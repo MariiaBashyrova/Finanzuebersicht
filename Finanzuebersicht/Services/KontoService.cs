@@ -18,15 +18,17 @@ public class KontoService
         List<Konto> konten,
         string benutzerId, DateTime? stichtag = null)
     {
+        // Standardmäßig aktueller Zeitpunkt
+        DateTime datum = stichtag ?? DateTime.Now;
         // Alle Buchungen des Benutzers laden
         var buchungen = await _context.Buchungen
             .Include(b => b.Kategorie)
-            .Where(b => b.BenutzerId == benutzerId)
+            .Where(b => b.BenutzerId == benutzerId && b.Datum <= datum)
             .ToListAsync();
 
         // Alle Überweisungen des Benutzers laden
         var ueberweisungen = await _context.Ueberweisungen
-            .Where(u => u.BenutzerId == benutzerId)
+            .Where(u => u.BenutzerId == benutzerId && u.Datum <= datum)
             .ToListAsync();
 
         // Kontostand für jedes Konto berechnen
