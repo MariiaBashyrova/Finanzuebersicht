@@ -183,7 +183,18 @@ public class KategorieController : Controller
         {
             return NotFound();
         }
+        // Prüfen, ob Buchungen mit dieser Kategorie existieren
+        bool hatBuchungen = await _context.Buchungen
+            .AnyAsync(b => b.KategorieId == id &&
+                           b.BenutzerId == benutzerId);
 
+        if (hatBuchungen)
+        {
+            TempData["Fehler"] =
+                "Die Kategorie kann nicht gelöscht werden, da noch Buchungen zugeordnet sind.";
+
+            return RedirectToAction(nameof(Index));
+        }
         _context.Kategorien.Remove(kategorie);
         await _context.SaveChangesAsync();
 

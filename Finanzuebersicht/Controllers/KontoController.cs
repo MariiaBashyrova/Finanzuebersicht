@@ -186,7 +186,21 @@ public class KontoController : Controller
         {
             return NotFound();
         }
+        // Prüfen, ob Buchungen mit dieser Kategorie existieren
+        bool hatBuchungen = await _context.Buchungen
+            .AnyAsync(b => b.KontoId == id &&
+                           b.BenutzerId == benutzerId);
+        bool hatUeberweisungen = await _context.Ueberweisungen
+            .AnyAsync(u => (u.ZielkontoId == id || u.QuellkontoId == id) &&
+                           u.BenutzerId == benutzerId);
 
+        if (hatBuchungen || hatUeberweisungen)
+        {
+            TempData["Fehler"] =
+                "Das Konto kann nicht gelöscht werden, da noch Buchungen oder Überweisungen zugeordnet sind.";
+
+            return RedirectToAction(nameof(Index));
+        }
         _context.Konten.Remove(konto);
         await _context.SaveChangesAsync();
 
