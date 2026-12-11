@@ -25,10 +25,16 @@
        class="btn btn-success">
         Einnahmen
     </a>
+    <a asp-controller="Auswertung"
+       asp-action="Index"
+       asp-route-Typ="@Model.Typ"
+       class="btn btn-warning">
+        Auswertung
+    </a>
 </div>
 
 <!-- Filter -->
-<<form asp-controller="Buchung"
+<form asp-controller="Buchung"
        asp-action="Index"
        method="get"
        id="filterForm">
@@ -36,7 +42,7 @@
     <input type="hidden" asp-for="Typ" />
     <input type="hidden" asp-for="AuswahlInitialisiert"
            value="true" />
-    <div id="kontoFilterInputs"></div>
+    
     <div id="kategorieFilterInputs"></div>
     <div class="card mb-4">
         <div class="card-header">
@@ -44,129 +50,13 @@
         </div>
 
         <div class="card-body">
-            <div class="row">
-
-                <!-- Zeitraumtyp -->
-                <div class="col-md-4 mb-3">
-                    <label class="form-label">Zeitraumtyp</label>
-
-                    <select asp-for="ZeitraumTyp"
-                            class="form-select"
-                            onchange="this.form.submit()">
-                        <option value="Woche">Woche</option>
-                        <option value="Monat">Monat</option>
-                        <option value="Jahr">Jahr</option>
-                        <option value="Zeitraum">Zeitraum</option>
-                    </select>
-                </div>
-
-                <!-- Jahr -->
-                @if (Model.ZeitraumTyp != "Zeitraum")
-                {
-                    <div class="col-md-4 mb-3">
-                        <label asp-for="Jahr" class="form-label">
-                            Jahr
-                        </label>
-
-                        <select asp-for="Jahr" class="form-select">
-                            @for (int jahr = DateTime.Today.Year - 5;
-                                                    jahr <= DateTime.Today.Year + 1;
-                                                    jahr++)
-                            {
-                                <option value="@jahr">@jahr</option>
-                            }
-                        </select>
-                    </div>
-                }
-
-                <!-- Monat -->
-                @if (Model.ZeitraumTyp == "Monat")
-                {
-                    <div class="col-md-4 mb-3">
-                        <label asp-for="Monat" class="form-label">
-                            Monat
-                        </label>
-
-                        <select asp-for="Monat" class="form-select">
-                            @for (int monat = 1; monat <= 12; monat++)
-                            {
-                                <option value="@monat">
-                                    @(CultureInfo.GetCultureInfo("de-DE")
-                                                                .DateTimeFormat.GetMonthName(monat))
-                            </option>
-                                                }
-                        </select>
-                    </div>
-                }
-
-                <!-- Kalenderwoche -->
-                @if (Model.ZeitraumTyp == "Woche")
-                {
-                    <div class="col-md-4 mb-3">
-                        <label asp-for="Kalenderwoche"
-                               class="form-label">
-                            Kalenderwoche
-                        </label>
-
-                        <select asp-for="Kalenderwoche"
-                                class="form-select">
-                            @for (int woche = 1; woche <= 53; woche++)
-                            {
-                                <option value="@woche">
-                                    KW @woche
-                                </option>
-                            }
-                        </select>
-                    </div>
-                }
-
-                <!-- Benutzerdefinierter Zeitraum -->
-                @if (Model.ZeitraumTyp == "Zeitraum")
-                {
-                    <div class="col-md-4 mb-3">
-                        <label asp-for="VonDatum" class="form-label">
-                            Von
-                        </label>
-
-                        <input asp-for="VonDatum"
-                               type="date"
-                               class="form-control" />
-                    </div>
-
-                    <div class="col-md-4 mb-3">
-                        <label asp-for="BisDatum" class="form-label">
-                            Bis
-                        </label>
-
-                        <input asp-for="BisDatum"
-                               type="date"
-                               class="form-control" />
-                    </div>
-                }
-
-            </div>
+            @await Html.PartialAsync("_ZeitraumFilter", Model)
 
             <div class="row">
 
                 <!-- Konten -->
                 <div class="col-md-6 mb-3">
-                 @*    <label class="form-label">Konten</label> *@
-
-                    <div class="input-group">
-                        <input type="text"
-                               class="form-control"
-                               readonly
-                               value="@(Model.AusgewaehlteKontoIds.Count == Model.Konten.Count
-                                                   ? "Alle Konten"
-                                                   : $"{Model.AusgewaehlteKontoIds.Count} Konten ausgewählt")" />
-
-                        <button type="button"
-                                class="btn btn-outline-primary"
-                                data-bs-toggle="modal"
-                                data-bs-target="#kontenModal">
-                            Auswählen
-                        </button>
-                    </div>
+                    @await Html.PartialAsync("_KontoFilter", Model)
                 </div>
 
                 <!-- Kategorien -->
@@ -366,7 +256,7 @@ else
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 
-    <script>
+   @*  <script>
                document.addEventListener("DOMContentLoaded", function () {
 
             const form = document.getElementById("filterForm");
@@ -450,49 +340,11 @@ else
                     form.requestSubmit();
                 });
 
-            // Zeitraumtyp, Monat, Woche und Jahr automatisch anwenden
-            const automatischeFilter = [
-                "ZeitraumTyp",
-                "Jahr",
-                "Monat",
-                "Kalenderwoche"
-            ];
-
-            automatischeFilter.forEach(id => {
-                const element = document.getElementById(id);
-
-                if (element) {
-                    element.addEventListener("change", function () {
-                        auswahlVorbereiten();
-                        form.requestSubmit();
-                    });
-                }
-            });
-
-            // Freien Zeitraum erst anwenden, wenn beide Daten gültig sind
-            const vonDatum = document.getElementById("VonDatum");
-            const bisDatum = document.getElementById("BisDatum");
-
-            function zeitraumPruefen() {
-                if (!vonDatum.value || !bisDatum.value) {
-                    return;
-                }
-
-                if (vonDatum.value > bisDatum.value) {
-                    return;
-                }
-
-                auswahlVorbereiten();
-                form.requestSubmit();
-            }
-
-            if (vonDatum && bisDatum) {
-                vonDatum.addEventListener("change", zeitraumPruefen);
-                bisDatum.addEventListener("change", zeitraumPruefen);
-            }
+            
+            
 
             // Initiale Auswahl vorbereiten
             auswahlVorbereiten();
         });
-    </script>
+    </script> *@
 }

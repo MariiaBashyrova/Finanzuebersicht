@@ -1,0 +1,69 @@
+﻿@model Finanzuebersicht.Models.ViewModels.KontoZeitraumFilterViewModel
+@using System.Globalization
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-3">
+        <label asp-for="ZeitraumTyp" class="form-label">
+            Zeitraum
+        </label>
+        <select asp-for="ZeitraumTyp" class="form-select">
+            <option value="Woche">Woche</option>
+            <option value="Monat">Monat</option>
+            <option value="Jahr">Jahr</option>
+            <option value="Zeitraum">Eigener Zeitraum</option>
+        </select>
+    </div>
+
+    <div class="col-md-3" id="jahrBereich">
+        <label asp-for="Jahr" class="form-label">Jahr</label>
+        <select asp-for="Jahr" class="form-select">
+            @for (int jahr = DateTime.Today.Year - 5;
+                        jahr <= DateTime.Today.Year + 1; jahr++)
+            {
+                <option value="@jahr">@jahr</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-3" id="monatBereich">
+        <label asp-for="Monat" class="form-label">Monat</label>
+        <select asp-for="Monat" class="form-select">
+            @for (int monat = 1; monat <= 12; monat++)
+            {
+                <option value="@monat">
+                    @(CultureInfo.GetCultureInfo("de-DE")
+                                    .DateTimeFormat.GetMonthName(monat))
+            </option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-3" id="wocheBereich">
+        <label asp-for="Kalenderwoche" class="form-label">
+            Kalenderwoche
+        </label>
+        <select asp-for="Kalenderwoche" class="form-select">
+            @for (int woche = 1;
+                        woche <= ISOWeek.GetWeeksInYear(Model.Jahr); woche++)
+            {
+                <option value="@woche">KW @woche</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-3" id="vonDatumBereich">
+        <label asp-for="VonDatum" class="form-label">Von</label>
+        <input asp-for="VonDatum"
+               type="date"
+               class="form-control" />
+    </div>
+
+    <div class="col-md-3" id="bisDatumBereich">
+        <label asp-for="BisDatum" class="form-label">Bis</label>
+        <input asp-for="BisDatum"
+               type="date"
+               class="form-control" />
+    </div>
+
+</div>

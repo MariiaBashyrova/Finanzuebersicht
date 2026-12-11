@@ -1,0 +1,189 @@
+﻿@model Finanzuebersicht.Models.ViewModels.AuswertungIndexViewModel
+
+@{
+    ViewData["Title"] = "Auswertungen";
+}
+
+<div class="container mt-4">
+
+    <h2>Auswertungen</h2>
+
+    <div class="mb-4">
+        <a asp-action="Index"
+           asp-route-typ="Ausgabe"
+           class="btn btn-danger">
+            Ausgaben
+        </a>
+
+        <a asp-action="Index"
+           asp-route-typ="Einnahme"
+           class="btn btn-success">
+            Einnahmen
+        </a>
+    </div>
+    <form method="get" asp-action="Index" id="filterForm">
+
+        <input type="hidden" asp-for="Typ" />
+
+        @await Html.PartialAsync("_ZeitraumFilter", Model)
+
+        <div class="mb-4">
+
+            @await Html.PartialAsync("_KontoFilter", Model)
+
+        </div>
+
+        <input type="hidden"
+               name="AuswahlInitialisiert"
+               value="true" />
+
+       
+    </form>
+    @await Html.PartialAsync(
+    "_KontoAuswahlModal",
+        new Finanzuebersicht.Models.ViewModels.KontoAuswahlViewModel
+        {
+            Konten = Model.Konten,
+            AusgewaehlteKontoIds = Model.AusgewaehlteKontoIds
+        })
+    <!-- Kennzahlen -->
+    <div class="row mb-4">
+
+        <div class="col-md-6 mb-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Gesamtbetrag</h5>
+                    <h3 class="text-primary">
+                        @Model.GesamtBetrag.ToString("C")
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Durchschnitt pro Tag</h5>
+                    <h3 class="text-secondary">
+                        @Model.DurchschnittProTag.ToString("C")
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <!-- Kategorien-Diagramm -->
+    <div class="card mb-4">
+        <div class="card-header">
+            @(Model.Typ == Buchungstyp.Ausgabe
+                        ? "Ausgaben nach Kategorien"
+                        : "Einnahmen nach Kategorien")
+        </div>
+
+        <div class="card-body">
+            <div style="max-width: 550px; margin: auto;">
+                <canvas id="kategorienChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <!-- Kategorien -->
+    <div class="card mb-4">
+        <div class="card-header">
+            Kategorien
+        </div>
+
+        <div class="card-body">
+            @if (Model.Kategorien.Any())
+            {
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Kategorie</th>
+                            <th>Betrag</th>
+                            <th>Anteil</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var kategorie in Model.Kategorien)
+                        {
+                            <tr>
+                                <td>@kategorie.KategorieName</td>
+                                <td>@kategorie.Betrag.ToString("C")</td>
+                                <td>@kategorie.Prozent %</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <p class="text-muted">
+                    Keine Daten für den ausgewählten Zeitraum vorhanden.
+                </p>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const kategorien = @Html.Raw(
+                    System.Text.Json.JsonSerializer.Serialize(
+                            Model.Kategorien.Select(k => k.KategorieName)
+                    )
+            );
+
+    const betraege = @Html.Raw(
+                System.Text.Json.JsonSerializer.Serialize(
+                        Model.Kategorien.Select(k => k.Betrag)
+                )
+        );
+
+    const ctx = document.getElementById("kategorienChart");
+        Chart.register(ChartDataLabels);
+        
+        new Chart(ctx, {
+            type: "pie",
+            data: {
+                labels: kategorien,
+                datasets: [{
+                    data: betraege
+                }]
+            },
+           
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                                datalabels: {
+                                    color: "white",
+                                    formatter: (value, context) => {
+                                        const values = context.dataset.data;
+                                        const total = values.reduce((sum, item) => sum + item, 0);
+
+                                        const percent = total > 0
+                                            ? Math.round(value / total * 100)
+                                            : 0;
+
+                                        const category = context.chart.data.labels[context.dataIndex];
+
+                                        return percent >= 7
+                                            ? [category, percent + "%"]
+                                            : "";
+                                    },
+                                    textAlign: "center",
+                                    font: {
+                                        weight: "bold",
+                                        size: 12
+                                    },
+                                    anchor: "center",
+                                    align: "center"
+                                }
+                    }
+   
+            }
+        });
+    </script>
+}
