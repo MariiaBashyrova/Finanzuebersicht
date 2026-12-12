@@ -2,98 +2,144 @@
 
 @{
     ViewData["Title"] = "Auswertungen";
+    bool istBuchungen = Model.Auswertungstyp == "Buchungen";
+    bool istAusgabe = Model.Typ == Buchungstyp.Ausgabe;
 }
 
-<div class="container mt-4">
+<div class="dashboard auswertung-page">
 
-    <h2>Auswertungen</h2>
-
-    <div class="mb-4">
-        <div class="btn-group">
-            <button type="button"
-                    class="btn @(Model.Auswertungstyp == "Buchungen"
-                                                ? "btn-primary" : "btn-outline-primary")"
-                    onclick="auswertungWechseln('Buchungen')">
-                Buchungen
-            </button>
-
-            <button type="button"
-                    class="btn @(Model.Auswertungstyp == "Kontostand"
-                                                ? "btn-primary" : "btn-outline-primary")"
-                    onclick="auswertungWechseln('Kontostand')">
-                Kontostand
-            </button>
+    <!-- Seitenkopf -->
+    <div class="section-header auswertung-header">
+        <div>
+            <h1>Auswertungen</h1>
+            <p class="text-muted mb-0">
+                Analysiere deine Finanzen und Entwicklungen
+            </p>
         </div>
     </div>
 
-    @if (Model.Auswertungstyp == "Buchungen")
-    {
-        <div class="mb-4">
-            <a asp-action="Index"
-               asp-route-typ="Ausgabe"
-               asp-route-Auswertungstyp="Buchungen"
-               class="btn btn-danger">
-                Ausgaben
-            </a>
+    <!-- Auswertung Navigation -->
+    <div class="auswertung-navigation">
 
-            <a asp-action="Index"
-               asp-route-typ="Einnahme"
-               asp-route-Auswertungstyp="Buchungen"
-               class="btn btn-success">
-                Einnahmen
-            </a>
+        <div class="auswertung-tabs">
+
+            <button type="button"
+                    class="auswertung-tab @(istBuchungen ? "active" : "")"
+                    onclick="auswertungWechseln('Buchungen')">
+                <i class="bi bi-receipt"></i>
+                <span>Buchungen</span>
+            </button>
+
+            <button type="button"
+                    class="auswertung-tab @(!istBuchungen ? "active" : "")"
+                    onclick="auswertungWechseln('Kontostand')">
+                <i class="bi bi-wallet2"></i>
+                <span>Kontostand</span>
+            </button>
+
         </div>
-    }
-    <form method="get" asp-action="Index" id="filterForm">
 
-        <input type="hidden" asp-for="Typ" />
-        <input type="hidden" asp-for="DiagrammDarstellung" />
-        <input type="hidden" asp-for="Auswertungstyp" />
-        @await Html.PartialAsync("_ZeitraumFilter", Model)
+        @if (istBuchungen)
+        {
+            <div class="auswertung-subtabs">
 
-        <div class="d-flex align-items-center gap-2 flex-wrap mb-3">
+                <button type="button"
+                        class="auswertung-subtab @(istAusgabe ? "active-expense" : "")"
+                        onclick="buchungstypWechseln('Ausgabe')">
 
-           
-                @await Html.PartialAsync("_KontoFilter", Model)
-            
-            @if (Model.Auswertungstyp == "Buchungen")
-            {
-                <div class="btn-group flex-shrink-0 mb-4">
-                    <button type="button"
-                        class="btn btn-sm @(Model.DiagrammDarstellung == "Kreis"
-                                            ? "btn-primary" : "btn-outline-primary")"
-                        onclick="diagrammWechseln('Kreis')">
-                    Kreisdiagramm
+                    <i class="bi bi-arrow-down-circle"></i>
+                    Ausgaben
+
                 </button>
 
                 <button type="button"
-                        class="btn btn-sm @(Model.DiagrammDarstellung == "Verlauf"
-                                            ? "btn-primary" : "btn-outline-primary")"
-                        onclick="diagrammWechseln('Verlauf')">
-                    Verlauf
+                        class="auswertung-subtab @(!istAusgabe ? "active-income" : "")"
+                        onclick="buchungstypWechseln('Einnahme')">
+
+                    <i class="bi bi-arrow-up-circle"></i>
+                    Einnahmen
+
                 </button>
-            </div> }
 
-            @if (Model.DiagrammDarstellung == "Verlauf")
-            {
-                <select asp-for="DiagrammIntervall"
-                        class="form-select form-select-sm mb-4"
-                        style="width: 115px;"
-                        onchange="this.form.requestSubmit()">
-                    <option value="Tage">Tage</option>
-                    <option value="Wochen">Wochen</option>
-                    <option value="Monate">Monate</option>
-                    <option value="Jahre">Jahre</option>
-                </select>
-            }
+            </div>
+        }
 
+    </div>
+
+    <!-- Filter -->
+    <div class="app-card auswertung-filter-card">
+
+        <div class="app-card-title">
+            <i class="bi bi-funnel me-2"></i>
+            Filter
         </div>
 
-        <input type="hidden"
-               name="AuswahlInitialisiert"
-               value="true" />
+        <form method="get" asp-action="Index" id="filterForm">
 
-    </form>
+            <input type="hidden" asp-for="Typ" />
+            <input type="hidden" asp-for="DiagrammDarstellung" />
+            <input type="hidden" asp-for="Auswertungstyp" />
+
+            @await Html.PartialAsync("_ZeitraumFilter", Model)
+
+            <div class="auswertung-filter-bottom">
+
+                @await Html.PartialAsync("_KontoFilter", Model)
+
+                @if (istBuchungen)
+                {
+                    <div class="auswertung-chart-controls">
+
+                        <div class="auswertung-chart-switch">
+
+                            <button type="button"
+                                    class="@(Model.DiagrammDarstellung == "Kreis" ? "active" : "")"
+                                    onclick="diagrammWechseln('Kreis')">
+
+                                <i class="bi bi-pie-chart"></i>
+                                Kreisdiagramm
+
+                            </button>
+
+                            <button type="button"
+                                    class="@(Model.DiagrammDarstellung == "Verlauf" ? "active" : "")"
+                                    onclick="diagrammWechseln('Verlauf')">
+
+                                <i class="bi bi-graph-up"></i>
+                                Verlauf
+
+                            </button>
+
+                        </div>
+
+                        
+
+                    </div>
+                }
+                @if (Model.DiagrammDarstellung == "Verlauf")
+                {
+                    <select asp-for="DiagrammIntervall"
+                            class="form-select auswertung-intervall"
+                            onchange="this.form.requestSubmit()">
+
+                        <option value="Tage">Tage</option>
+                        <option value="Wochen">Wochen</option>
+                        <option value="Monate">Monate</option>
+                        <option value="Jahre">Jahre</option>
+
+                    </select>
+                }
+            </div>
+
+            <input type="hidden"
+                   name="AuswahlInitialisiert"
+                   value="true" />
+
+        </form>
+
+    </div>
+
+    <!-- Kontenauswahl -->
     @await Html.PartialAsync(
     "_KontoAuswahlModal",
         new Finanzuebersicht.Models.ViewModels.KontoAuswahlViewModel
@@ -101,186 +147,330 @@
             Konten = Model.Konten,
             AusgewaehlteKontoIds = Model.AusgewaehlteKontoIds
         })
+
     <!-- Kennzahlen -->
-    @if (Model.Auswertungstyp == "Buchungen") {
-    <div class="row mb-4">
+    @if (istBuchungen)
+    {
+        <div class="auswertung-kpi-grid">
 
-        <div class="col-md-6 mb-3">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h5 class="card-title">Gesamtbetrag</h5>
-                    <h3 class="text-primary">
+            <div class="app-card auswertung-kpi">
+                <div class="auswertung-kpi-icon blue">
+                    <i class="bi bi-cash-stack"></i>
+                </div>
+
+                <div>
+                    <div class="auswertung-kpi-label">
+                        Gesamtbetrag
+                    </div>
+
+                    <div class="auswertung-kpi-value">
                         @Model.GesamtBetrag.ToString("C")
-                    </h3>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <div class="col-md-6 mb-3">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h5 class="card-title">Durchschnitt pro Tag</h5>
-                    <h3 class="text-secondary">
+            <div class="app-card auswertung-kpi">
+                <div class="auswertung-kpi-icon green">
+                    <i class="bi bi-calendar-check"></i>
+                </div>
+
+                <div>
+                    <div class="auswertung-kpi-label">
+                        Durchschnitt pro Tag
+                    </div>
+
+                    <div class="auswertung-kpi-value">
                         @Model.DurchschnittProTag.ToString("C")
-                    </h3>
+                    </div>
                 </div>
             </div>
-        </div>
 
-    </div>
+        </div>
     }
-    <!-- Kategorien-Diagramm -->
-    <div class="card mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <span>Darstellung</span>
 
-           
+    <!-- Diagramm -->
+    <div class="app-card auswertung-chart-card">
+
+        <div class="auswertung-section-header">
+
+            <div>
+                <h5>
+                    @if (istBuchungen)
+                    {
+                        @(Model.DiagrammDarstellung == "Kreis"
+                                            ? "Auswertung nach Kategorien"
+                                            : "Finanzentwicklung")
+                                        }
+                    else
+                    {
+                        @:Kontostandentwicklung
+                    }
+                </h5>
+
+                <span class="text-muted">
+                    @if (istBuchungen)
+                    {
+                        @(istAusgabe ? "Ausgaben" : "Einnahmen")
+                    }
+                    else
+                    {
+                        @:Gesamtguthaben aller ausgewählten Konten
+                    }
+                </span>
+            </div>
+
+            <div class="auswertung-chart-icon">
+                <i class="bi bi-bar-chart-line"></i>
+            </div>
+
         </div>
 
-        <div class="card-body">
+        <div class="auswertung-chart-container">
+
             @if (Model.DiagrammDarstellung == "Kreis")
             {
-                <div style="max-width: 550px; margin: auto;">
+                <div class="auswertung-pie-container">
                     <canvas id="kategorienChart"></canvas>
                 </div>
             }
             else
             {
-                <div style="max-width: 750px; margin: auto;">
+                <div class="auswertung-line-container">
                     <canvas id="verlaufChart"></canvas>
                 </div>
             }
-        </div>
-    </div>
-    <!-- Kategorien -->
-    @if (Model.Auswertungstyp == "Buchungen") {
-    <div class="card mb-4">
-        <div class="card-header">
-            Kategorien
+
         </div>
 
-        <div class="card-body">
+    </div>
+
+    <!-- Kategorien -->
+    @if (istBuchungen)
+    {
+        <div class="app-card auswertung-categories-card">
+
+            <div class="auswertung-section-header">
+                <div>
+                    <h5>Kategorien</h5>
+                    <span class="text-muted">
+                        Aufteilung nach Kategorien
+                    </span>
+                </div>
+
+                <i class="bi bi-tags auswertung-chart-icon"></i>
+            </div>
+
             @if (Model.Kategorien.Any())
             {
-                <table class="table table-striped">
-                    <thead>
-                        <tr>
-                            <th>Kategorie</th>
-                            <th>Betrag</th>
-                            <th>Anteil</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var kategorie in Model.Kategorien)
-                        {
+                <div class="table-responsive">
+
+                    <table class="table auswertung-table">
+
+                        <thead>
                             <tr>
-                                <td>@kategorie.KategorieName</td>
-                                <td>@kategorie.Betrag.ToString("C")</td>
-                                <td>@kategorie.Prozent %</td>
+                                <th>Kategorie</th>
+                                <th>Betrag</th>
+                                <th>Anteil</th>
                             </tr>
-                        }
-                    </tbody>
-                </table>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var kategorie in Model.Kategorien)
+                            {
+                                <tr>
+                                    <td>
+                                        <form asp-controller="Buchung"
+                                              asp-action="Index"
+                                              method="get"
+                                              class="d-inline">
+
+                                            <input type="hidden" name="Typ" value="@Model.Typ" />
+                                            <input type="hidden" name="ZeitraumTyp" value="@Model.ZeitraumTyp" />
+                                            <input type="hidden" name="Jahr" value="@Model.Jahr" />
+                                            <input type="hidden" name="Monat" value="@Model.Monat" />
+                                            <input type="hidden" name="Kalenderwoche" value="@Model.Kalenderwoche" />
+                                            <input type="hidden" name="VonDatum"
+                                                   value="@Model.VonDatum?.ToString("yyyy-MM-dd")" />
+                                            <input type="hidden" name="BisDatum"
+                                                   value="@Model.BisDatum?.ToString("yyyy-MM-dd")" />
+
+                                            <input type="hidden" name="AuswahlInitialisiert" value="true" />
+
+                                            @foreach (var kontoId in Model.AusgewaehlteKontoIds)
+                                            {
+                                                <input type="hidden"
+                                                       name="AusgewaehlteKontoIds"
+                                                       value="@kontoId" />
+                                            }
+
+                                            <input type="hidden"
+                                                   name="AusgewaehlteKategorieIds"
+                                                   value="@kategorie.KategorieId" />
+
+                                            <button type="submit"
+                                                    class="btn btn-link p-0 text-decoration-none fw-semibold">
+                                                @kategorie.KategorieName
+                                                <i class="bi bi-box-arrow-up-right ms-1 small"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+
+                                    <td class="fw-semibold">
+                                        @kategorie.Betrag.ToString("C")
+                                    </td>
+
+                                    <td>
+                                        <div class="auswertung-share">
+                                            <div class="auswertung-share-bar">
+                                                <div class="auswertung-share-progress"
+                                                     style="width: @kategorie.Prozent.ToString(System.Globalization.CultureInfo.InvariantCulture)%">
+                                                </div>
+                                            </div>
+
+                                            <span>
+                                                @kategorie.Prozent %
+                                            </span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+
+                </div>
             }
             else
             {
-                <p class="text-muted">
-                    Keine Daten für den ausgewählten Zeitraum vorhanden.
-                </p>
+                <div class="empty-state">
+                    <i class="bi bi-bar-chart"></i>
+                    <p>
+                        Keine Daten für den ausgewählten Zeitraum vorhanden.
+                    </p>
+                </div>
             }
+
         </div>
-    </div>
     }
+
 </div>
 
 @section Scripts {
+
     <script>
+
         const kategorien = @Html.Raw(
                     System.Text.Json.JsonSerializer.Serialize(
                             Model.Kategorien.Select(k => k.KategorieName)
-                    ) );
+                    )
+            );
 
-        const betraege = @Html.Raw(
+    const betraege = @Html.Raw(
                 System.Text.Json.JsonSerializer.Serialize(
                         Model.Kategorien.Select(k => k.Betrag)
                 )
         );
-        const diagrammBeschriftungen = @Html.Raw(
-                        System.Text.Json.JsonSerializer.Serialize(
-                                        Model.DiagrammBeschriftungen));
 
-        const diagrammWerte = @Html.Raw(
-                        System.Text.Json.JsonSerializer.Serialize(
-                                        Model.DiagrammWerte));
-        const kontostandWerte = @Html.Raw(
-                                        System.Text.Json.JsonSerializer.Serialize(
-                                                                        Model.KontostandWerte));
-         const darstellung = "@Model.DiagrammDarstellung";
+    const diagrammBeschriftungen = @Html.Raw(
+                System.Text.Json.JsonSerializer.Serialize(
+                        Model.DiagrammBeschriftungen
+                )
+        );
 
-        if (darstellung === "Kreis")  {
+    const diagrammWerte = @Html.Raw(
+                System.Text.Json.JsonSerializer.Serialize(
+                        Model.DiagrammWerte
+                )
+        );
+
+    const kontostandWerte = @Html.Raw(
+                System.Text.Json.JsonSerializer.Serialize(
+                        Model.KontostandWerte
+                )
+        );
+
+    const darstellung = "@Model.DiagrammDarstellung";
+
+        if (darstellung === "Kreis") {
+
             const ctx = document.getElementById("kategorienChart");
-            
-        Chart.register(ChartDataLabels);
 
-        
- 
-        new Chart(ctx, {
-            type: "pie",
-            data: {
-                labels: kategorien,
-                datasets: [{
-                    data: betraege
-                }]
-            },
-           
+            Chart.register(ChartDataLabels);
+
+            new Chart(ctx, {
+                type: "pie",
+                data: {
+                    labels: kategorien,
+                            datasets: [{
+                            data: betraege,
+                                    backgroundColor: [
+                                    "#35465C",
+                                    "#426D70",
+                                    "#70566F",
+                                    "#92758C",
+                                    "#6F9990",
+                                    "#91A18A",
+                                    "#B99A9A",
+                                    "#CBB99D"
+                                ],
+                            borderColor: "#FFFFFF",
+                            borderWidth: 2
+                        }]
+                },
                 options: {
                     responsive: true,
                     plugins: {
                         legend: {
                             display: false
                         },
-                                datalabels: {
-                                    color: "white",
-                                    formatter: (value, context) => {
-                                        const values = context.dataset.data;
-                                        const total = values.reduce((sum, item) => sum + item, 0);
+                        datalabels: {
+                            color: "white",
+                            formatter: (value, context) => {
+                                const values = context.dataset.data;
+                                const total = values.reduce((sum, item) => sum + item, 0);
 
-                                        const percent = total > 0
-                                            ? Math.round(value / total * 100)
-                                            : 0;
+                                const percent = total > 0
+                                    ? Math.round(value / total * 100)
+                                    : 0;
 
-                                        const category = context.chart.data.labels[context.dataIndex];
+                                const category = context.chart.data.labels[context.dataIndex];
 
-                                        return percent >= 7
-                                            ? [category, percent + "%"]
-                                            : "";
-                                    },
-                                    textAlign: "center",
-                                    font: {
-                                        weight: "bold",
-                                        size: 12
-                                    },
-                                    anchor: "center",
-                                    align: "center"
-                                }
+                                return percent >= 7
+                                    ? [category, percent + "%"]
+                                    : "";
+                            },
+                            textAlign: "center",
+                            font: {
+                                weight: "bold",
+                                size: 12
+                            },
+                            anchor: "center",
+                            align: "center"
+                        }
                     }
-   
-            }
-        }); }
+                }
+            });
+
+        }
         else {
+
             const ctx = document.getElementById("verlaufChart");
+
             const istTagesansicht = "@Model.DiagrammIntervall" === "Tage";
-			const istKontostand = "@Model.Auswertungstyp" === "Kontostand";
+            const istKontostand = "@Model.Auswertungstyp" === "Kontostand";
+
             new Chart(ctx, {
                 type: istTagesansicht ? "line" : "bar",
                 data: {
                     labels: diagrammBeschriftungen,
                     datasets: [{
-                        label: "Betrag",
+                        
                         data: istKontostand ? kontostandWerte : diagrammWerte,
-                        fill: false, borderWidth: 2,
-                        borderColor: "rgb(75, 192, 192)",
-                        tension: 0.3
+                                fill: false,
+                                borderWidth: 2,
+                                borderColor: "#287C83",
+                                backgroundColor: "#287C83",
+                                tension: 0.3
                     }]
                 },
                 options: {
@@ -288,7 +478,7 @@
                     maintainAspectRatio: true,
                     plugins: {
                         legend: {
-                            display: true
+                            display: false
                         }
                     },
                     scales: {
@@ -298,12 +488,15 @@
                     }
                 }
             });
-		}
-              function diagrammWechseln(typ) {
+
+        }
+
+        function diagrammWechseln(typ) {
             document.getElementById("DiagrammDarstellung").value = typ;
             document.getElementById("filterForm").requestSubmit();
         }
-                function auswertungWechseln(typ) {
+
+        function auswertungWechseln(typ) {
             document.getElementById("Auswertungstyp").value = typ;
 
             if (typ === "Kontostand") {
@@ -312,5 +505,10 @@
 
             document.getElementById("filterForm").requestSubmit();
         }
+                function buchungstypWechseln(typ) {
+            document.getElementById("Typ").value = typ;
+            document.getElementById("filterForm").requestSubmit();
+        }
+
     </script>
 }
