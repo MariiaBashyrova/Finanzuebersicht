@@ -12,18 +12,19 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
 using Finanzuebersicht.Data;
+using Finanzuebersicht.Models;
 
 namespace Finanzuebersicht.Areas.Identity.Pages.Account.Manage;
 
 public class EmailModel : PageModel
 {
-    private readonly UserManager<ApplicationUser> _userManager;
-    private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly UserManager<Benutzer> _userManager;
+    private readonly SignInManager<Benutzer> _signInManager;
     private readonly IEmailSender _emailSender;
 
     public EmailModel(
-        UserManager<ApplicationUser> userManager,
-        SignInManager<ApplicationUser> signInManager,
+        UserManager<Benutzer> userManager,
+        SignInManager<Benutzer> signInManager,
         IEmailSender emailSender)
     {
         _userManager = userManager;
@@ -73,7 +74,7 @@ public class EmailModel : PageModel
         public string NewEmail { get; set; } = default!;
     }
 
-    private async Task LoadAsync(ApplicationUser user)
+    private async Task LoadAsync(Benutzer user)
     {
         var email = await _userManager.GetEmailAsync(user);
         Email = email;

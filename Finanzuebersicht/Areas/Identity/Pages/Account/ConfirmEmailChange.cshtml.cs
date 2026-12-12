@@ -10,14 +10,15 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
 using Finanzuebersicht.Data;
+using Finanzuebersicht.Models;
 namespace Finanzuebersicht.Areas.Identity.Pages.Account;
 
 public class ConfirmEmailChangeModel : PageModel
 {
-    private readonly UserManager<ApplicationUser> _userManager;
-    private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly UserManager<Benutzer> _userManager;
+    private readonly SignInManager<Benutzer> _signInManager;
 
-    public ConfirmEmailChangeModel(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager)
+    public ConfirmEmailChangeModel(UserManager<Benutzer> userManager, SignInManager<Benutzer> signInManager)
     {
         _userManager = userManager;
         _signInManager = signInManager;

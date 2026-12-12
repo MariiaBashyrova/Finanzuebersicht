@@ -10,17 +10,18 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Finanzuebersicht.Data;
+using Finanzuebersicht.Models;
 
 namespace Finanzuebersicht.Areas.Identity.Pages.Account.Manage;
 
 public class IndexModel : PageModel
 {
-    private readonly UserManager<ApplicationUser> _userManager;
-    private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly UserManager<Benutzer> _userManager;
+    private readonly SignInManager<Benutzer> _signInManager;
 
     public IndexModel(
-        UserManager<ApplicationUser> userManager,
-        SignInManager<ApplicationUser> signInManager)
+        UserManager<Benutzer> userManager,
+        SignInManager<Benutzer> signInManager)
     {
         _userManager = userManager;
         _signInManager = signInManager;
@@ -57,11 +58,11 @@ public class IndexModel : PageModel
         ///     directly from your code. This API may change or be removed in future releases.
         /// </summary>
         [Phone]
-        [Display(Name = "Phone number")]
+    [Display(Name = "Telefonnummer")]
         public string? PhoneNumber { get; set; }
     }
 
-    private async Task LoadAsync(ApplicationUser user)
+    private async Task LoadAsync(Benutzer user)
     {
         var userName = await _userManager.GetUserNameAsync(user);
         var phoneNumber = await _userManager.GetPhoneNumberAsync(user);
@@ -106,13 +107,13 @@ public class IndexModel : PageModel
             var setPhoneResult = await _userManager.SetPhoneNumberAsync(user, Input.PhoneNumber);
             if (!setPhoneResult.Succeeded)
             {
-                StatusMessage = "Unexpected error when trying to set phone number.";
+                StatusMessage = "Beim Festlegen der Telefonnummer ist ein unerwarteter Fehler aufgetreten.";
                 return RedirectToPage();
             }
         }
 
         await _signInManager.RefreshSignInAsync(user);
-        StatusMessage = "Your profile has been updated";
+            StatusMessage = "Ihr Profil wurde aktualisiert.";
         return RedirectToPage();
     }
 }

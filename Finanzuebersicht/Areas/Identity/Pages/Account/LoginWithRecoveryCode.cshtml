@@ -1,14 +1,13 @@
 @page
 @model LoginWithRecoveryCodeModel
 @{
-    ViewData["Title"] = "Recovery code verification";
+    ViewData["Title"] = "Wiederherstellungscode überprüfen";
 }
 
 <h1>@ViewData["Title"]</h1>
 <hr />
 <p>
-    You have requested to log in with a recovery code. This login will not be remembered until you provide
-    an authenticator app code at log in or disable 2FA and log in again.
+    Sie haben die Anmeldung mit einem Wiederherstellungscode angefordert. Diese Anmeldung wird nicht gespeichert, bis Sie sich mit einem Authenticator-Code anmelden oder die Zwei-Faktor-Authentifizierung deaktivieren und sich erneut anmelden.
 </p>
 <div class="row">
     <div class="col-md-4">
@@ -16,10 +15,10 @@
             <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
             <div class="form-floating mb-3">
                 <input asp-for="Input.RecoveryCode" class="form-control" autocomplete="off" placeholder="RecoveryCode" />
-                <label asp-for="Input.RecoveryCode" class="form-label"></label>
+                <label asp-for="Input.RecoveryCode" class="form-label">Wiederherstellungscode</label>
                 <span asp-validation-for="Input.RecoveryCode" class="text-danger"></span>
             </div>
-            <button type="submit" class="w-100 btn btn-lg btn-primary">Log in</button>
+            <button type="submit" class="w-100 btn btn-lg btn-primary">Anmelden</button>
         </form>
     </div>
 </div>

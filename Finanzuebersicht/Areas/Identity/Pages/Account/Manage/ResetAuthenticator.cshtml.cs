@@ -8,18 +8,19 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Logging;
 using Finanzuebersicht.Data;
+using Finanzuebersicht.Models;
 
 namespace Finanzuebersicht.Areas.Identity.Pages.Account.Manage;
 
 public class ResetAuthenticatorModel : PageModel
 {
-    private readonly UserManager<ApplicationUser> _userManager;
-    private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly UserManager<Benutzer> _userManager;
+    private readonly SignInManager<Benutzer> _signInManager;
     private readonly ILogger<ResetAuthenticatorModel> _logger;
 
     public ResetAuthenticatorModel(
-        UserManager<ApplicationUser> userManager,
-        SignInManager<ApplicationUser> signInManager,
+        UserManager<Benutzer> userManager,
+        SignInManager<Benutzer> signInManager,
         ILogger<ResetAuthenticatorModel> logger)
     {
         _userManager = userManager;
@@ -59,7 +60,7 @@ public class ResetAuthenticatorModel : PageModel
         _logger.LogInformation("User with ID '{UserId}' has reset their authentication app key.", user.Id);
 
         await _signInManager.RefreshSignInAsync(user);
-        StatusMessage = "Your authenticator app key has been reset, you will need to configure your authenticator app using the new key.";
+            StatusMessage = "Der Schlüssel Ihrer Authenticator-App wurde zurückgesetzt. Sie müssen Ihre Authenticator-App mit dem neuen Schlüssel einrichten.";
 
         return RedirectToPage("./EnableAuthenticator");
     }

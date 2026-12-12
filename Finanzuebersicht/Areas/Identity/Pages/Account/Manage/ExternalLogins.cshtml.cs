@@ -10,19 +10,20 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Finanzuebersicht.Data;
+using Finanzuebersicht.Models;
 
 namespace Finanzuebersicht.Areas.Identity.Pages.Account.Manage;
 
 public class ExternalLoginsModel : PageModel
 {
-    private readonly UserManager<ApplicationUser> _userManager;
-    private readonly SignInManager<ApplicationUser> _signInManager;
-    private readonly IUserStore<ApplicationUser> _userStore;
+    private readonly UserManager<Benutzer> _userManager;
+    private readonly SignInManager<Benutzer> _signInManager;
+    private readonly IUserStore<Benutzer> _userStore;
 
     public ExternalLoginsModel(
-        UserManager<ApplicationUser> userManager,
-        SignInManager<ApplicationUser> signInManager,
-        IUserStore<ApplicationUser> userStore)
+        UserManager<Benutzer> userManager,
+        SignInManager<Benutzer> signInManager,
+        IUserStore<Benutzer> userStore)
     {
         _userManager = userManager;
         _signInManager = signInManager;
@@ -68,7 +69,7 @@ public class ExternalLoginsModel : PageModel
             .ToList();
 
         string? passwordHash = null;
-        if (_userStore is IUserPasswordStore<ApplicationUser> userPasswordStore)
+        if (_userStore is IUserPasswordStore<Benutzer> userPasswordStore)
         {
             passwordHash = await userPasswordStore.GetPasswordHashAsync(user, HttpContext.RequestAborted);
         }
