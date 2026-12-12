@@ -4,41 +4,48 @@
     ViewData["Title"] = "Kategorie bearbeiten";
 }
 
-<h1>Kategorie bearbeiten</h1>
+<div class="dashboard">
 
-<form asp-action="Edit"
-      asp-route-id="@Model.Id"
-      method="post">
-
-    <div asp-validation-summary="ModelOnly"
-         class="text-danger">
+    <div class="section-header mb-4">
+        <h1>
+            @(Model.Typ == Finanzuebersicht.Models.Buchungstyp.Einnahme
+                        ? "Einnahmenkategorie bearbeiten"
+                        : "Ausgabenkategorie bearbeiten")
+        </h1>
     </div>
 
-    <div class="mb-3">
-        <label asp-for="Name" class="form-label">
-            Kategoriename
-        </label>
+    <div class="app-card konto-form-card">
 
-        <input asp-for="Name" class="form-control" />
+        <form asp-action="Edit"
+              asp-route-id="@Model.Id"
+              method="post">
 
-        <span asp-validation-for="Name"
-              class="text-danger">
-        </span>
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3">
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Name" class="form-label">
+                    Kategoriename
+                </label>
+
+                <input asp-for="Name" class="form-control" />
+
+                <span asp-validation-for="Name"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg me-1"></i>
+                    Speichern
+                </button>
+
+                <a asp-action="Index" class="btn btn-light border">
+                    Abbrechen
+                </a>
+            </div>
+
+        </form>
     </div>
-
-    <div class="mb-3">
-        <label class="form-label">Kategorieart</label>
-
-        <input class="form-control"
-               value="@Model.Typ"
-               readonly />
-    </div>
-
-    <button type="submit" class="btn btn-primary">
-        Speichern
-    </button>
-
-    <a asp-action="Index" class="btn btn-secondary">
-        Abbrechen
-    </a>
-</form>
+</div>
