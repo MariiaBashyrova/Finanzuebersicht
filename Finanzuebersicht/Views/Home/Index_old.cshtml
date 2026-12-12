@@ -1,0 +1,85 @@
+﻿@{
+    ViewData["Title"] = "Finanzübersicht";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Finanzübersicht</h1>
+    <p>Verwalte deine persönlichen Finanzen.</p>
+</div>
+
+<div class="container mt-4">
+    <div class="row">
+
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Meine Konten</h5>
+                    <p class="card-text">
+                        Verwalte deine Bankkonten.
+                    </p>
+                    <a asp-controller="Konto"
+                       asp-action="Index"
+                       class="btn btn-primary">
+                        Konten anzeigen
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Kategorien</h5>
+                    <p class="card-text">
+                        Verwalte Einnahme- und Ausgabenkategorien.
+                    </p>
+                    <a asp-controller="Kategorie"
+                       asp-action="Index"
+                       class="btn btn-primary">
+                        Kategorien anzeigen
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Buchungen</h5>
+                    <p class="card-text">
+                        Verwalte deine Einnahmen und Ausgaben.
+                    </p>
+                    <a asp-controller="Buchung"
+                       asp-action="Index"
+                       asp-route-typ="Einnahme"
+                       class="btn btn-success">
+                        Einnahmen
+                    </a>
+
+                    <a asp-controller="Buchung"
+                       asp-action="Index"
+                       asp-route-typ="Ausgabe"
+                       class="btn btn-danger">
+                        Ausgaben
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Überweisungen</h5>
+                    <p class="card-text">
+                        Verwalte deine Überweisungen.
+                    </p>
+                    <a asp-controller="Ueberweisung"
+                       asp-action="Index"
+                       class="btn btn-outline-primary">
+                        Überweisungen
+                    </a>
+                </div>
+            </div>
+        </div>
+       
+    </div>
+</div>

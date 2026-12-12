@@ -4,41 +4,52 @@
     ViewData["Title"] = "Konto löschen";
 }
 
-<h1>Konto löschen</h1>
+<div class="dashboard">
 
-<h3>Möchtest du dieses Konto wirklich löschen?</h3>
+    <div class="section-header mb-4">
+        <h1>Konto löschen</h1>
+    </div>
 
-<div>
-    <dl class="row">
-        <dt class="col-sm-3">
-            Kontoname
-        </dt>
-        <dd class="col-sm-9">
-            @Model.Name
-        </dd>
+    <div class="app-card konto-form-card">
 
-        <dt class="col-sm-3">
-            Beschreibung
-        </dt>
-        <dd class="col-sm-9">
-            @Model.Bezeichnung
-        </dd>
+        <div class="alert alert-warning d-flex align-items-center gap-2">
+            <i class="bi bi-exclamation-triangle fs-5"></i>
+            <span>Möchtest du dieses Konto wirklich löschen?</span>
+        </div>
 
-        <dt class="col-sm-3">
-            Anfangsstand
-        </dt>
-        <dd class="col-sm-9">
-            @Model.Anfangsstand.ToString("N2") €
-        </dd>
-    </dl>
+        <div class="konto-delete-details">
 
-    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
-        <button type="submit" class="btn btn-danger">
-            Löschen
-        </button>
+            <div class="konto-delete-row">
+                <span>Kontoname</span>
+                <strong>@Model.Name</strong>
+            </div>
 
-        <a asp-action="Index" class="btn btn-secondary">
-            Abbrechen
-        </a>
-    </form>
+            <div class="konto-delete-row">
+                <span>Beschreibung</span>
+                <strong>@(string.IsNullOrWhiteSpace(Model.Bezeichnung) ? "–" : Model.Bezeichnung)</strong>
+            </div>
+
+            <div class="konto-delete-row">
+                <span>Anfangsstand</span>
+                <strong>@Model.Anfangsstand.ToString("N2") €</strong>
+            </div>
+
+        </div>
+
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="mt-4">
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash me-1"></i>
+                    Löschen
+                </button>
+
+                <a asp-action="Index" class="btn btn-light border">
+                    Abbrechen
+                </a>
+            </div>
+
+        </form>
+
+    </div>
 </div>

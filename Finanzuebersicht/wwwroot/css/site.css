@@ -1,31 +1,596 @@
-html {
-  font-size: 14px;
+﻿/* ===== Общие настройки ===== */
+
+:root {
+    --app-bg: #f5f7fb;
+    --card-bg: #ffffff;
+    --primary: #5578c6;
+    --primary-light: #edf2fc;
+    --text-main: #263248;
+    --text-muted: #8791a3;
+    --border-color: #edf0f5;
+    --success: #36a879;
+    --danger: #dc6b75;
 }
 
-@media (min-width: 768px) {
-  html {
+html {
     font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+    min-height: 100%;
+    position: relative;
 }
 
 body {
-  margin-bottom: 60px;
+    margin: 0;
+    background-color: var(--app-bg);
+    color: var(--text-main);
+    font-family: "Segoe UI", sans-serif;
+    min-height: 100vh;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+/* ===== Navigation ===== */
+
+.navbar {
+    min-height: 72px;
+    padding-top: 10px;
+    padding-bottom: 10px;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+.navbar-brand {
+    color: var(--primary) !important;
+    font-size: 1.35rem;
+    letter-spacing: -0.5px;
+}
+
+    .navbar-brand i {
+        font-size: 1.5rem;
+    }
+
+.nav-link {
+    color: var(--text-muted) !important;
+    font-weight: 500;
+    padding: 10px 14px !important;
+    border-radius: 9px;
+    transition: all 0.2s ease;
+}
+
+    .nav-link:hover {
+        color: var(--primary) !important;
+        background-color: var(--primary-light);
+    }
+
+/* ===== Main content ===== */
+
+.app-container {
+    min-height: calc(100vh - 130px);
+}
+
+main {
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
+/* ===== Cards ===== */
+
+.app-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 3px 15px rgba(35, 50, 75, 0.035);
+    height: 100%;
+}
+
+.app-card-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: 18px;
+}
+
+/* ===== Buttons ===== */
+
+.btn-primary {
+    background-color: var(--primary);
+    border-color: var(--primary);
+}
+
+    .btn-primary:hover {
+        background-color: #4567b3;
+        border-color: #4567b3;
+    }
+
+/* ===== Footer ===== */
+
+.app-footer {
+    padding: 20px 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    border-top: 1px solid var(--border-color);
+    background-color: #fff;
+}
+
+/* ===== Responsive ===== */
+
+@media (max-width: 991px) {
+    .navbar-collapse {
+        padding-top: 12px;
+    }
+
+    .nav-link {
+        padding: 10px !important;
+    }
+}
+
+@media (max-width: 576px) {
+    main {
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+    }
+
+    .app-card {
+        padding: 18px;
+    }
+}
+/* ===== Dashboard ===== */
+
+.dashboard {
+    padding-top: 10px;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.dashboard-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.dashboard-date {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.dashboard-stat {
+    position: relative;
+    min-height: 190px;
+}
+
+.stat-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    margin-bottom: 18px;
+}
+
+.stat-blue {
+    background: #edf2fc;
+    color: #5578c6;
+}
+
+.stat-green {
+    background: #e8f7ef;
+    color: #36a879;
+}
+
+.stat-red {
+    background: #fff0f0;
+    color: #dc6b75;
+}
+
+.stat-label {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 5px;
+}
+
+.stat-value {
+    font-size: 1.7rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.stat-description {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.section-link {
+    color: var(--primary);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+    .section-link:hover {
+        text-decoration: underline;
+    }
+
+.empty-state {
+    min-height: 190px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+    .empty-state > i {
+        font-size: 2rem;
+        margin-bottom: 12px;
+        color: #b6c0d0;
+    }
+
+    .empty-state p {
+        margin-bottom: 14px;
+    }
+
+.quick-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 110px;
+    padding: 15px;
+    background: var(--app-bg);
+    border-radius: 12px;
+    color: var(--text-main);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+    .quick-link i {
+        font-size: 1.6rem;
+        color: var(--primary);
+    }
+
+    .quick-link:hover {
+        background: var(--primary-light);
+        color: var(--primary);
+        transform: translateY(-2px);
+    }
+
+@media (max-width: 576px) {
+    .dashboard-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .dashboard-title {
+        font-size: 1.5rem;
+    }
+}
+
+/* ===== Compact Dashboard ===== */
+
+.dashboard {
+    padding-top: 0;
+}
+
+.dashboard-header {
+    margin-bottom: 18px !important;
+}
+
+.dashboard-title {
+    font-size: 1.5rem;
+}
+
+.dashboard-stat {
+    min-height: 145px;
+    padding: 18px;
+}
+
+.stat-icon {
+    width: 38px;
+    height: 38px;
+    font-size: 1.15rem;
+    margin-bottom: 10px;
+}
+
+.stat-value {
+    font-size: 1.45rem;
+}
+
+.app-card {
+    padding: 18px;
+}
+
+.app-card-title {
+    margin-bottom: 12px;
+    font-size: 1rem;
+}
+
+.empty-state {
+    min-height: 135px;
+}
+
+    .empty-state > i {
+        font-size: 1.6rem;
+        margin-bottom: 8px;
+    }
+
+    .empty-state p {
+        margin-bottom: 10px;
+    }
+
+.quick-link {
+    min-height: 85px;
+    gap: 7px;
+    padding: 10px;
+}
+
+    .quick-link i {
+        font-size: 1.35rem;
+    }
+/* ===== Horizontal compact statistic cards ===== */
+
+.dashboard-stat {
+    min-height: 110px;
+    padding: 14px 18px;
+    display: grid;
+    grid-template-columns: 42px 1fr;
+    grid-template-rows: auto auto auto;
+    column-gap: 12px;
+    align-content: center;
+}
+
+    .dashboard-stat .stat-icon {
+        grid-column: 1;
+        grid-row: 1 / 4;
+        width: 42px;
+        height: 42px;
+        margin: 0;
+        align-self: center;
+    }
+
+    .dashboard-stat .stat-label {
+        grid-column: 2;
+        margin: 0 0 3px;
+    }
+
+    .dashboard-stat .stat-value {
+        grid-column: 2;
+        font-size: 1.35rem;
+        margin: 0 0 2px;
+    }
+
+    .dashboard-stat .stat-description {
+        grid-column: 2;
+        font-size: 0.78rem;
+    }
+/* ===== Dashboard lists ===== */
+
+.dashboard-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.dashboard-list-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+    .dashboard-list-item:last-child {
+        border-bottom: none;
+    }
+
+.list-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 1.1rem;
+}
+
+.list-info {
+    min-width: 0;
+    flex-grow: 1;
+}
+
+.list-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.list-description {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    margin-top: 3px;
+}
+
+.list-amount {
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.dashboard-list-link {
+    display: flex;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+    .dashboard-list-link:hover {
+        background-color: var(--primary-light);
+        color: inherit;
+    }
+
+/* Konto-Liste */
+
+.konto-list-item {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border-color);
+    transition: background-color 0.2s ease;
+}
+
+    .konto-list-item:last-child {
+        border-bottom: none;
+    }
+
+    .konto-list-item:hover {
+        background-color: var(--app-bg);
+    }
+
+.konto-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.konto-name {
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.konto-description {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 3px;
+}
+
+.konto-balance {
+    font-weight: 600;
+    white-space: nowrap;
+    min-width: 130px;
+    text-align: right;
+}
+
+.konto-actions {
+    display: flex;
+    gap: 8px;
+    margin-left: 12px;
+}
+
+.konto-action-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    color: var(--primary);
+    background-color: var(--primary-light);
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+    .konto-action-link:hover {
+        background-color: var(--primary);
+        color: white;
+    }
+
+    .konto-action-link.delete {
+        color: var(--danger);
+        background-color: #fff0f0;
+    }
+
+        .konto-action-link.delete:hover {
+            background-color: var(--danger);
+            color: white;
+        }
+
+@media (max-width: 576px) {
+    .konto-list-item {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .konto-info {
+        flex-basis: 60%;
+    }
+
+    .konto-balance {
+        min-width: auto;
+        margin-left: auto;
+    }
+
+    .konto-actions {
+        margin-left: auto;
+    }
+}
+/* Konto-Formulare */
+
+.konto-form-card {
+    max-width: 650px;
+    padding: 28px;
+}
+
+    .konto-form-card .form-label {
+        font-weight: 500;
+        color: var(--text-main);
+    }
+
+    .konto-form-card .form-control {
+        border-color: var(--border-color);
+        border-radius: 8px;
+        padding: 10px 12px;
+    }
+
+        .konto-form-card .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+.konto-delete-details {
+    margin-top: 20px;
+}
+
+.konto-delete-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+    .konto-delete-row:last-child {
+        border-bottom: none;
+    }
+
+    .konto-delete-row span {
+        color: var(--text-muted);
+    }
+
+    .konto-delete-row strong {
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+@media (max-width: 576px) {
+    .konto-form-card {
+        padding: 18px;
+    }
+
+    .konto-delete-row {
+        flex-direction: column;
+        gap: 4px;
+    }
+
+        .konto-delete-row strong {
+            text-align: left;
+        }
 }

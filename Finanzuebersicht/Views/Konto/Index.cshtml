@@ -4,53 +4,82 @@
     ViewData["Title"] = "Meine Konten";
 }
 
-<h1>Meine Konten</h1>
-@if (TempData["Fehler"] != null)
-{
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        @TempData["Fehler"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert"
-                aria-label="Close"></button>
+<div class="dashboard">
+
+    <div class="section-header mb-4">
+        <h1>Meine Konten</h1>
+
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>
+            Neues Konto
+        </a>
     </div>
-}
-<p>
-    <a asp-action="Create" class="btn btn-primary">
-        Neues Konto
-    </a>
-</p>
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>Kontoname</th>
-            <th>Beschreibung</th>
-            <th>Aktueller Kontostand</th>
-            <th>Aktionen</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var konto in Model)
+    @if (TempData["Fehler"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Fehler"]
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="app-card p-0">
+
+        @if (Model.Any())
         {
-            <tr>
-                <td>@konto.Name</td>
-                <td>@konto.Bezeichnung</td>
-                <td>@konto.AktuellerKontostand.ToString("N2") €</td>
-                <td>
-                    <a asp-action="Edit"
-                       asp-route-id="@konto.Id"
-                       class="btn btn-sm btn-outline-primary"
-                        title="Bearbeiten">
-                        ✏️
-                    </a>
+            @foreach (var konto in Model)
+            {
+                <div class="konto-list-item">
 
-                    <a asp-action="Delete"
-                       asp-route-id="@konto.Id"
-                       class="btn btn-sm btn-outline-danger"
-                        title="Löschen">
-                        🗑️
-                    </a>
-                </td>
-            </tr>
+                    <div class="konto-info">
+                        <div class="konto-name">
+                            @konto.Name
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(konto.Bezeichnung))
+                        {
+                            <div class="konto-description">
+                                @konto.Bezeichnung
+                            </div>
+                        }
+                    </div>
+
+                    <div class="konto-balance">
+                        @konto.AktuellerKontostand.ToString("N2") €
+                    </div>
+
+                    <div class="konto-actions">
+                        <a asp-action="Edit"
+                           asp-route-id="@konto.Id"
+                           class="konto-action-link"
+                           title="Bearbeiten">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+
+                        <a asp-action="Delete"
+                           asp-route-id="@konto.Id"
+                           class="konto-action-link delete"
+                           title="Löschen">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </div>
+
+                </div>
+            }
         }
-    </tbody>
-</table>
+        else
+        {
+            <div class="empty-state">
+                <i class="bi bi-wallet2"></i>
+                <p>Noch keine Konten vorhanden.</p>
+                <a asp-action="Create" class="btn btn-primary">
+                    Erstes Konto erstellen
+                </a>
+            </div>
+        }
+
+    </div>
+
+</div>

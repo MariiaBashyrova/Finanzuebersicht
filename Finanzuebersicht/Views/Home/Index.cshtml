@@ -1,85 +1,232 @@
-﻿@{
-    ViewData["Title"] = "Finanzübersicht";
+﻿@using Finanzuebersicht.Models
+@model Finanzuebersicht.Models.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Finanzübersicht</h1>
-    <p>Verwalte deine persönlichen Finanzen.</p>
-</div>
+<div class="dashboard">
 
-<div class="container mt-4">
-    <div class="row">
+    <!-- Заголовок -->
+    <div class="dashboard-header mb-3">
+        <div>
+            <h1 class="dashboard-title">Guten Tag!</h1>
+            <p class="text-muted mb-0">
+                Willkommen in Ihrer Finanzübersicht.
+            </p>
+        </div>
 
-        <div class="col-md-4 mb-3">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h5 class="card-title">Meine Konten</h5>
-                    <p class="card-text">
-                        Verwalte deine Bankkonten.
-                    </p>
+        <div class="dashboard-date">
+            <i class="bi bi-calendar3 me-2"></i>
+            @DateTime.Today.ToString("dd. MMMM yyyy")
+        </div>
+    </div>
+
+    <!-- Финансовые показатели -->
+    <div class="row g-3 mb-3">
+
+        <div class="col-md-4">
+            <div class="app-card dashboard-stat">
+                <div class="stat-icon stat-blue">
+                    <i class="bi bi-wallet2"></i>
+                </div>
+                <div class="stat-label">Gesamtguthaben</div>
+                <div class="stat-value">
+                    @Model.Gesamtguthaben.ToString("N2") €
+                </div>
+                <div class="stat-description">Über alle Konten</div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="app-card dashboard-stat">
+                <div class="stat-icon stat-green">
+                    <i class="bi bi-arrow-down-circle"></i>
+                </div>
+                <div class="stat-label">Einnahmen</div>
+                <div class="stat-value text-success">
+                    @Model.Einnahmen.ToString("N2") €
+                </div>
+                <div class="stat-description">Im aktuellen Monat</div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="app-card dashboard-stat">
+                <div class="stat-icon stat-red">
+                    <i class="bi bi-arrow-up-circle"></i>
+                </div>
+                <div class="stat-label">Ausgaben</div>
+                <div class="stat-value text-danger">
+                    @Model.Ausgaben.ToString("N2") €
+                </div>
+                <div class="stat-description">Im aktuellen Monat</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Счета и последние операции -->
+    <div class="row g-3 mb-3">
+
+        <div class="col-lg-5">
+            <div class="app-card">
+                <div class="section-header">
+                    <h2 class="app-card-title">Meine Konten</h2>
                     <a asp-controller="Konto"
                        asp-action="Index"
-                       class="btn btn-primary">
-                        Konten anzeigen
+                       class="section-link">
+                        Alle anzeigen <i class="bi bi-arrow-right"></i>
                     </a>
                 </div>
+
+                @if (Model.Konten.Any())
+                {
+                    <div class="dashboard-list">
+                        @foreach (var konto in Model.Konten.Take(5))
+                        {
+                            <div class="dashboard-list-item">
+                                <div class="list-icon stat-blue">
+                                    <i class="bi bi-bank"></i>
+                                </div>
+                                <div class="list-info">
+                                    <div class="list-name">@konto.Name</div>
+                                    <div class="list-description">
+                                        @konto.Bezeichnung
+                                    </div>
+                                </div>
+                                <div class="list-amount">
+                                    @konto.AktuellerKontostand.ToString("N2") €
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="bi bi-bank"></i>
+                        <p>Noch keine Konten vorhanden.</p>
+                        <a asp-controller="Konto"
+                           asp-action="Create"
+                           class="btn btn-primary btn-sm">
+                            <i class="bi bi-plus-lg me-1"></i>
+                            Konto hinzufügen
+                        </a>
+                    </div>
+                }
             </div>
         </div>
 
-        <div class="col-md-4 mb-3">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h5 class="card-title">Kategorien</h5>
-                    <p class="card-text">
-                        Verwalte Einnahme- und Ausgabenkategorien.
-                    </p>
-                    <a asp-controller="Kategorie"
-                       asp-action="Index"
-                       class="btn btn-primary">
-                        Kategorien anzeigen
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-4 mb-3">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h5 class="card-title">Buchungen</h5>
-                    <p class="card-text">
-                        Verwalte deine Einnahmen und Ausgaben.
-                    </p>
-                    <a asp-controller="Buchung"
-                       asp-action="Index"
-                       asp-route-typ="Einnahme"
-                       class="btn btn-success">
-                        Einnahmen
-                    </a>
-
+        <div class="col-lg-7">
+            <div class="app-card">
+                <div class="section-header">
+                    <h2 class="app-card-title">Letzte Buchungen</h2>
                     <a asp-controller="Buchung"
                        asp-action="Index"
                        asp-route-typ="Ausgabe"
-                       class="btn btn-danger">
-                        Ausgaben
+                       class="section-link">
+                        Alle anzeigen <i class="bi bi-arrow-right"></i>
                     </a>
                 </div>
+
+                @if (Model.LetzteBuchungen.Any())
+                {
+                    <div class="dashboard-list">
+                        @foreach (var buchung in Model.LetzteBuchungen)
+                        {
+                            bool istEinnahme =
+                            buchung.Kategorie?.Typ == Buchungstyp.Einnahme;
+
+                           <a asp-controller="Buchung"
+                               asp-action="Edit"
+                               asp-route-id="@buchung.Id"
+                               class="dashboard-list-item dashboard-list-link">
+                                <div class="list-icon @(istEinnahme ? "stat-green" : "stat-red")">
+                                    <i class="bi @(istEinnahme ? "bi-arrow-down-left" : "bi-arrow-up-right")"></i>
+                                </div>
+
+                                <div class="list-info">
+                                    <div class="list-name">
+                                        @buchung.Kategorie?.Name
+                                    </div>
+                                    <div class="list-description">
+                                        @buchung.Datum.ToString("dd.MM.yyyy")
+                                        · @buchung.Konto?.Name
+                                        @if (!string.IsNullOrWhiteSpace(buchung.Beschreibung))
+                                        {
+                                            <span>· @buchung.Beschreibung</span>
+                                        }
+                                    </div>
+                                </div>
+
+                                <div class="list-amount @(istEinnahme ? "text-success" : "text-danger")">
+                                    @(istEinnahme ? "+" : "−")@buchung.Betrag.ToString("N2") €
+                                </div>
+                            </a>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="bi bi-receipt"></i>
+                        <p>Noch keine Buchungen vorhanden.</p>
+                        <a asp-controller="Buchung"
+                           asp-action="Create"
+                           asp-route-typ="Einnahme"
+                           class="btn btn-primary btn-sm">
+                            <i class="bi bi-plus-lg me-1"></i>
+                            Buchung hinzufügen
+                        </a>
+                    </div>
+                }
             </div>
         </div>
-        <div class="col-md-4 mb-3">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h5 class="card-title">Überweisungen</h5>
-                    <p class="card-text">
-                        Verwalte deine Überweisungen.
-                    </p>
-                    <a asp-controller="Ueberweisung"
-                       asp-action="Index"
-                       class="btn btn-outline-primary">
-                        Überweisungen
-                    </a>
-                </div>
-            </div>
-        </div>
-       
+
     </div>
+
+    <!-- Schnellzugriff-->
+    @* <div class="app-card">
+        <h2 class="app-card-title">Schnellzugriff</h2>
+
+        <div class="row g-3">
+
+            <div class="col-6 col-md">
+                <a asp-controller="Konto" asp-action="Index" class="quick-link">
+                    <i class="bi bi-bank"></i>
+                    <span>Konten</span>
+                </a>
+            </div>
+
+            <div class="col-6 col-md">
+                <a asp-controller="Buchung" asp-action="Index" asp-route-typ="Ausgabe" class="quick-link">
+                    <i class="bi bi-receipt"></i>
+                    <span>Buchungen</span>
+                </a>
+            </div>
+
+            <div class="col-6 col-md">
+                <a asp-controller="Kategorie" asp-action="Index" class="quick-link">
+                    <i class="bi bi-tags"></i>
+                    <span>Kategorien</span>
+                </a>
+            </div>
+
+            <div class="col-6 col-md">
+                <a asp-controller="Ueberweisung" asp-action="Index" class="quick-link">
+                    <i class="bi bi-arrow-left-right"></i>
+                    <span>Überweisungen</span>
+                </a>
+            </div>
+
+            <div class="col-6 col-md">
+                <a asp-controller="Auswertung" asp-action="Index" class="quick-link">
+                    <i class="bi bi-graph-up"></i>
+                    <span>Auswertungen</span>
+                </a>
+            </div>
+
+        </div>
+    </div> *@
+
 </div>

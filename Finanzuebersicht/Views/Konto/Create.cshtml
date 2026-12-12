@@ -4,46 +4,53 @@
     ViewData["Title"] = "Neues Konto";
 }
 
-<h1>Neues Konto</h1>
-<div asp-validation-summary="All" class="text-danger"></div>
-<form asp-action="Create" method="post">
+<div class="dashboard">
 
-    <div class="mb-3">
-        <label asp-for="Name" class="form-label">
-            Kontoname
-        </label>
-        <input asp-for="Name" class="form-control" />
-        <span asp-validation-for="Name"
-              class="text-danger"></span>
+    <div class="section-header mb-4">
+        <h1>Neues Konto</h1>
     </div>
 
-    <div class="mb-3">
-        <label asp-for="Bezeichnung" class="form-label">
-            Beschreibung
-        </label>
-        <input asp-for="Bezeichnung" class="form-control" />
-        <span asp-validation-for="Bezeichnung"
-              class="text-danger"></span>
+    <div class="app-card konto-form-card">
+
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+        <form asp-action="Create" method="post">
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label">
+                    Kontoname
+                </label>
+                <input asp-for="Name" class="form-control" placeholder="z. B. Girokonto" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Bezeichnung" class="form-label">
+                    Beschreibung
+                </label>
+                <input asp-for="Bezeichnung" class="form-control" placeholder="Optionale Beschreibung" />
+                <span asp-validation-for="Bezeichnung" class="text-danger"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Anfangsstand" class="form-label">
+                    Anfangsstand (€)
+                </label>
+                <input asp-for="Anfangsstand" type="number" step="0.01" class="form-control" value="0"/>
+                <span asp-validation-for="Anfangsstand" class="text-danger"></span>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg me-1"></i>
+                    Speichern
+                </button>
+
+                <a asp-action="Index" class="btn btn-light border">
+                    Abbrechen
+                </a>
+            </div>
+
+        </form>
     </div>
-
-    <div class="mb-3">
-        <label asp-for="Anfangsstand" class="form-label">
-            Anfangsstand (€)
-        </label>
-        <input asp-for="Anfangsstand"
-               type="number"
-               step="0.01"
-               class="form-control" />
-        <span asp-validation-for="Anfangsstand"
-              class="text-danger"></span>
-    </div>
-
-    <button type="submit" class="btn btn-primary">
-        Speichern
-    </button>
-
-    <a asp-action="Index" class="btn btn-secondary">
-        Abbrechen
-    </a>
-
-</form>
+</div>
