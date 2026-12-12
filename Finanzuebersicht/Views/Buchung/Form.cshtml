@@ -3,120 +3,168 @@
 
 @{
     bool istNeu = Model.Id == 0;
+    bool istEinnahme = Model.Typ == Buchungstyp.Einnahme;
 
     ViewData["Title"] = istNeu
         ? "Neue Buchung"
         : "Buchung bearbeiten";
 
     string action = istNeu ? "Create" : "Edit";
+    string typText = istEinnahme ? "Einnahme" : "Ausgabe";
 }
 
-<h1>@ViewData["Title"]</h1>
+<div class="dashboard">
 
-<hr />
+    <div class="section-header">
+        <div>
+            <h1>@ViewData["Title"]</h1>
+            <p class="text-muted mb-0">
+                @(istNeu
+                                ? "Neue Buchung erfassen"
+                                : "Buchungsdaten bearbeiten")
+            </p>
+        </div>
 
-<form asp-controller="Buchung"
-      asp-action="@action"
-      method="post">
-
-    @Html.AntiForgeryToken()
-
-    <input type="hidden" asp-for="Id" />
-    <input type="hidden" asp-for="Typ" />
-
-    <div class="mb-3">
-        <label class="form-label">Buchungsart</label>
-
-        <input class="form-control"
-               value="@(Model.Typ == Buchungstyp.Einnahme
-                                   ? "Einnahme"
-                                   : "Ausgabe")"
-               readonly />
+        <span class="buchung-type-badge @(istEinnahme ? "einnahme" : "ausgabe")">
+            <i class="bi @(istEinnahme ? "bi-arrow-up-circle" : "bi-arrow-down-circle") me-1"></i>
+            @typText
+        </span>
     </div>
 
-    <div class="mb-3">
-        <label asp-for="Betrag" class="form-label">
-            Betrag (€)
-        </label>
 
-        <input asp-for="Betrag"
-               class="form-control"
-               type="number"
-               step="0.01"
-               min="0.01" />
+    <div class="app-card buchung-form-card">
 
-        <span asp-validation-for="Betrag"
-              class="text-danger"></span>
+        <form asp-controller="Buchung"
+              asp-action="@action"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="Typ" />
+
+            <div class="row g-3">
+                <!-- Konto -->
+                <div class="col-md-6">
+
+                    <label asp-for="KontoId" class="form-label">
+                        Konto
+                    </label>
+
+                    <select asp-for="KontoId"
+                            asp-items="Model.Konten"
+                            class="form-select">
+                        <option value="">-- Konto auswählen --</option>
+                    </select>
+
+                    <span asp-validation-for="KontoId"
+                          class="text-danger"></span>
+
+                </div>
+
+
+                <!-- Kategorie -->
+                <div class="col-md-6">
+
+                    <label asp-for="KategorieId" class="form-label">
+                        Kategorie
+                    </label>
+
+                    <select asp-for="KategorieId"
+                            asp-items="Model.Kategorien"
+                            class="form-select">
+                        <option value="">-- Kategorie auswählen --</option>
+                    </select>
+
+                    <span asp-validation-for="KategorieId"
+                          class="text-danger"></span>
+
+                </div>
+                <!-- Betrag -->
+                <div class="col-md-6">
+
+                    <label asp-for="Betrag" class="form-label">
+                        Betrag (€)
+                    </label>
+
+                    <div class="input-group">
+                        <input asp-for="Betrag"
+                               class="form-control"
+                               type="number"
+                               step="0.01"
+                               min="0.01" />
+
+                        <span class="input-group-text">€</span>
+                    </div>
+
+                    <span asp-validation-for="Betrag"
+                          class="text-danger"></span>
+
+                </div>
+
+
+                <!-- Datum -->
+                <div class="col-md-6">
+
+                    <label asp-for="Datum" class="form-label">
+                        Datum
+                    </label>
+
+                    <input asp-for="Datum"
+                           class="form-control"
+                           type="date" />
+
+                    <span asp-validation-for="Datum"
+                          class="text-danger"></span>
+
+                </div>
+
+
+                <!-- Beschreibung -->
+                <div class="col-12">
+
+                    <label asp-for="Beschreibung" class="form-label">
+                        Beschreibung
+                    </label>
+
+                    <input asp-for="Beschreibung"
+                           class="form-control"
+                           maxlength="200"
+                           placeholder="Beschreibung der Buchung" />
+
+                    <span asp-validation-for="Beschreibung"
+                          class="text-danger"></span>
+
+                </div>
+
+
+               
+
+            </div>
+
+
+            <div class="buchung-form-actions">
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg me-1"></i>
+                    Speichern
+                </button>
+
+                <a asp-controller="Buchung"
+                   asp-action="Index"
+                   asp-route-typ="@Model.Typ"
+                   class="btn btn-outline-secondary">
+                    Abbrechen
+                </a>
+
+            </div>
+
+        </form>
+
     </div>
 
-    <div class="mb-3">
-        <label asp-for="Datum" class="form-label">
-            Datum
-        </label>
+</div>
 
-        <input asp-for="Datum"
-               class="form-control"
-               type="date" />
-
-        <span asp-validation-for="Datum"
-              class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="Beschreibung" class="form-label">
-            Beschreibung
-        </label>
-
-        <input asp-for="Beschreibung"
-               class="form-control"
-               maxlength="200" />
-
-        <span asp-validation-for="Beschreibung"
-              class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="KontoId" class="form-label">
-            Konto
-        </label>
-
-        <select asp-for="KontoId"
-                asp-items="Model.Konten"
-                class="form-select">
-            <option value="">-- Konto auswählen --</option>
-        </select>
-
-        <span asp-validation-for="KontoId"
-              class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="KategorieId" class="form-label">
-            Kategorie
-        </label>
-
-        <select asp-for="KategorieId"
-                asp-items="Model.Kategorien"
-                class="form-select">
-            <option value="">-- Kategorie auswählen --</option>
-        </select>
-
-        <span asp-validation-for="KategorieId"
-              class="text-danger"></span>
-    </div>
-
-    <button type="submit" class="btn btn-primary">
-        Speichern
-    </button>
-
-    <a asp-controller="Buchung"
-       asp-action="Index"
-       asp-route-typ="@Model.Typ"
-       class="btn btn-secondary">
-        Abbrechen
-    </a>
-
-</form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

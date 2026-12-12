@@ -3,66 +3,101 @@
 
 @{
     ViewData["Title"] = "Buchung löschen";
+
+    bool istEinnahme = Model.Kategorie?.Typ == Buchungstyp.Einnahme;
+
+    string betragKlasse = istEinnahme
+        ? "betrag-einnahme"
+        : "betrag-ausgabe";
 }
 
-<h1>Buchung löschen</h1>
+<div class="dashboard">
 
-<h4>Möchten Sie diese Buchung wirklich löschen?</h4>
+    <div class="section-header">
+        <div>
+            <h1>Buchung löschen</h1>
+            <p class="text-muted mb-0">
+                Bitte überprüfe die Buchung vor dem Löschen.
+            </p>
+        </div>
+    </div>
 
-<hr />
 
-<div class="card mb-3">
-    <div class="card-body">
+    <div class="app-card buchung-delete-card">
 
-        <dl class="row">
+        <div class="buchung-delete-warning">
+            <i class="bi bi-exclamation-triangle"></i>
 
-            <dt class="col-sm-3">Datum</dt>
-            <dd class="col-sm-9">
-                @Model.Datum.ToString("dd.MM.yyyy")
-            </dd>
+            <div>
+                <strong>Möchten Sie diese Buchung wirklich löschen?</strong>
+                <p class="mb-0">
+                    Dieser Vorgang kann nicht rückgängig gemacht werden.
+                </p>
+            </div>
+        </div>
 
-            <dt class="col-sm-3">Beschreibung</dt>
-            <dd class="col-sm-9">
-                @(string.IsNullOrWhiteSpace(Model.Beschreibung)
-                                ? "-"
-                                : Model.Beschreibung)
-            </dd>
 
-            <dt class="col-sm-3">Konto</dt>
-            <dd class="col-sm-9">
-                @Model.Konto?.Name
-            </dd>
+        <div class="buchung-delete-details">
 
-            <dt class="col-sm-3">Kategorie</dt>
-            <dd class="col-sm-9">
-                @Model.Kategorie?.Name
-            </dd>
+            <div class="buchung-delete-row">
+                <span>Datum</span>
+                <strong>@Model.Datum.ToString("dd.MM.yyyy")</strong>
+            </div>
 
-            <dt class="col-sm-3">Betrag</dt>
-            <dd class="col-sm-9">
-                @Model.Betrag.ToString("N2") €
-            </dd>
+            <div class="buchung-delete-row">
+                <span>Beschreibung</span>
+                <strong>
+                    @(string.IsNullOrWhiteSpace(Model.Beschreibung)
+                                        ? "-"
+                                        : Model.Beschreibung)
+                </strong>
+            </div>
 
-        </dl>
+            <div class="buchung-delete-row">
+                <span>Konto</span>
+                <strong>@Model.Konto?.Name</strong>
+            </div>
+
+            <div class="buchung-delete-row">
+                <span>Kategorie</span>
+                <strong>@Model.Kategorie?.Name</strong>
+            </div>
+
+            <div class="buchung-delete-row buchung-delete-amount">
+                <span>Betrag</span>
+                <strong class="@betragKlasse">
+                    @Model.Betrag.ToString("N2") €
+                </strong>
+            </div>
+
+        </div>
+
+
+        <form asp-controller="Buchung"
+              asp-action="Delete"
+              asp-route-id="@Model.Id"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <div class="buchung-form-actions">
+
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash me-1"></i>
+                    Löschen
+                </button>
+
+                <a asp-controller="Buchung"
+                   asp-action="Index"
+                   asp-route-typ="@Model.Kategorie!.Typ"
+                   class="btn btn-outline-secondary">
+                    Abbrechen
+                </a>
+
+            </div>
+
+        </form>
 
     </div>
+
 </div>
-
-<form asp-controller="Buchung"
-      asp-action="Delete"
-      asp-route-id="@Model.Id"
-      method="post">
-
-    @Html.AntiForgeryToken()
-
-    <button type="submit" class="btn btn-danger">
-        Löschen
-    </button>
-
-    <a asp-controller="Buchung"
-       asp-action="Index"
-       asp-route-typ="@Model.Kategorie!.Typ"
-       class="btn btn-secondary">
-        Abbrechen
-    </a>
-</form>

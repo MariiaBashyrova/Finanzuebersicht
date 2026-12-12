@@ -1,14 +1,21 @@
 ﻿@model Finanzuebersicht.Models.ViewModels.KontoAuswahlViewModel
 
-<div class="modal fade" id="kontenModal" tabindex="-1"
+<div class="modal fade filter-modal" id="kontenModal" tabindex="-1"
      aria-labelledby="kontenModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
+
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
 
             <div class="modal-header">
-                <h5 class="modal-title" id="kontenModalLabel">
-                    Konten auswählen
-                </h5>
+                <div>
+                    <h5 class="modal-title" id="kontenModalLabel">
+                        Konten auswählen
+                    </h5>
+                    <small class="text-muted">
+                        Wähle die gewünschten Konten aus.
+                    </small>
+                </div>
+
                 <button type="button" class="btn-close"
                         data-bs-dismiss="modal"
                         aria-label="Close"></button>
@@ -16,35 +23,36 @@
 
             <div class="modal-body">
 
-                <div class="form-check mb-3">
+                <label class="filter-option filter-option-all">
                     <input class="form-check-input"
                            type="checkbox"
                            id="alleKonten" />
-                    <label class="form-check-label" for="alleKonten">
-                        Alle Konten auswählen
-                    </label>
-                </div>
 
-                <hr />
+                    <span>Alle Konten auswählen</span>
+                </label>
 
-                @foreach (var konto in Model.Konten)
-                {
-                    <div class="form-check mb-2">
-                        <input class="form-check-input konto-checkbox"
-                               type="checkbox"
-                               value="@konto.Id"
-                               id="konto_@konto.Id"
-                               checked="@Model.AusgewaehlteKontoIds.Contains(konto.Id)" />
+                <div class="filter-modal-list">
 
-                        <label class="form-check-label"
-                               for="konto_@konto.Id">
-                            @konto.Name
-                            <span class="text-muted ms-2">
-                                (@konto.AktuellerKontostand.ToString("N2") €)
+                    @foreach (var konto in Model.Konten)
+                    {
+                        <label class="filter-option">
+                            <input class="form-check-input konto-checkbox"
+                                   type="checkbox"
+                                   value="@konto.Id"
+                                   id="konto_@konto.Id"
+                                   checked="@Model.AusgewaehlteKontoIds.Contains(konto.Id)" />
+
+                            <span class="filter-option-name">
+                                @konto.Name
+                            </span>
+
+                            <span class="filter-option-balance">
+                                @konto.AktuellerKontostand.ToString("N2") €
                             </span>
                         </label>
-                    </div>
-                }
+                    }
+
+                </div>
 
             </div>
 

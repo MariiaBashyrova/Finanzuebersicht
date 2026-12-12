@@ -1,28 +1,24 @@
 ﻿@model Finanzuebersicht.Models.ViewModels.KontoZeitraumFilterViewModel
 
-<div class="mb-4">
+<div class="filter-selection">
 
-    @* <label class="form-label">Konten</label> *@
+    <div class="filter-selection-info">
+        <label class="filter-selection-label">Konten</label>
 
-    <div class="d-flex align-items-center gap-2">
-
-        <input type="text"
-               id="kontenAuswahlText"
-               class="form-control"
-               readonly
-               style="max-width: 250px;"
-               value="@(Model.AusgewaehlteKontoIds.Count == Model.Konten.Count
-                                  ? "Alle Konten"
-                                  : $"{Model.AusgewaehlteKontoIds.Count} Konten ausgewählt")" />
-
-        <button type="button"
-                class="btn btn-outline-primary text-nowrap"
-                data-bs-toggle="modal"
-                data-bs-target="#kontenModal">
-            Konten auswählen
-        </button>
-
+        <span id="kontenAuswahlText" class="filter-selection-count">
+            @(Model.AusgewaehlteKontoIds.Count == Model.Konten.Count
+                        ? "Alle Konten"
+                        : $"{Model.AusgewaehlteKontoIds.Count} ausgewählt")
+        </span>
     </div>
+
+    <button type="button"
+            class="btn filter-selection-button"
+            data-bs-toggle="modal"
+            data-bs-target="#kontenModal">
+        <i class="bi bi-wallet2"></i>
+        Auswählen
+    </button>
 
 </div>
 

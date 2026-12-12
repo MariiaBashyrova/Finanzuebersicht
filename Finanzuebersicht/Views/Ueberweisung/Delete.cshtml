@@ -4,55 +4,83 @@
     ViewData["Title"] = "Überweisung löschen";
 }
 
-<h1>Überweisung löschen</h1>
+<div class="dashboard">
 
-<h4>Möchten Sie diese Überweisung wirklich löschen?</h4>
+    <div class="section-header">
+        <div>
+            <h1>Überweisung löschen</h1>
+            <p class="text-muted mb-0">
+                Überprüfe die Überweisung vor dem Löschen.
+            </p>
+        </div>
+    </div>
 
-<hr />
+    <div class="app-card ueberweisung-delete-card">
 
-<dl class="row">
-    <dt class="col-sm-3">Datum</dt>
-    <dd class="col-sm-9">
-        @Model.Datum.ToString("dd.MM.yyyy")
-    </dd>
+        <div class="ueberweisung-delete-warning">
+            <i class="bi bi-exclamation-triangle"></i>
+            <span>
+                Möchtest du diese Überweisung wirklich löschen?
+            </span>
+        </div>
 
-    <dt class="col-sm-3">Von Konto</dt>
-    <dd class="col-sm-9">
-        @Model.Quellkonto?.Name
-    </dd>
+        <div class="ueberweisung-delete-details">
 
-    <dt class="col-sm-3">Nach Konto</dt>
-    <dd class="col-sm-9">
-        @Model.Zielkonto?.Name
-    </dd>
+            <div class="ueberweisung-delete-row">
+                <span>Datum</span>
+                <strong>@Model.Datum.ToString("dd.MM.yyyy")</strong>
+            </div>
 
-    <dt class="col-sm-3">Beschreibung</dt>
-    <dd class="col-sm-9">
-        @(string.IsNullOrWhiteSpace(Model.Beschreibung)
-                ? "-"
-                : Model.Beschreibung)
-    </dd>
+            <div class="ueberweisung-delete-row">
+                <span>Von Konto</span>
+                <strong>@Model.Quellkonto?.Name</strong>
+            </div>
 
-    <dt class="col-sm-3">Betrag</dt>
-    <dd class="col-sm-9">
-        @Model.Betrag.ToString("N2") €
-    </dd>
-</dl>
+            <div class="ueberweisung-delete-row">
+                <span>Nach Konto</span>
+                <strong>@Model.Zielkonto?.Name</strong>
+            </div>
 
-<form asp-controller="Ueberweisung"
-      asp-action="Delete"
-      asp-route-id="@Model.Id"
-      method="post">
+            <div class="ueberweisung-delete-row">
+                <span>Beschreibung</span>
+                <strong>
+                    @(string.IsNullOrWhiteSpace(Model.Beschreibung)
+                                        ? "-"
+                                        : Model.Beschreibung)
+                </strong>
+            </div>
 
-    @Html.AntiForgeryToken()
+            <div class="ueberweisung-delete-row ueberweisung-delete-amount">
+                <span>Betrag</span>
+                <strong>@Model.Betrag.ToString("N2") €</strong>
+            </div>
 
-    <button type="submit" class="btn btn-danger">
-        Löschen
-    </button>
+        </div>
 
-    <a asp-controller="Ueberweisung"
-       asp-action="Index"
-       class="btn btn-secondary">
-        Abbrechen
-    </a>
-</form>
+        <form asp-controller="Ueberweisung"
+              asp-action="Delete"
+              asp-route-id="@Model.Id"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <div class="ueberweisung-form-actions">
+
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash me-1"></i>
+                    Löschen
+                </button>
+
+                <a asp-controller="Ueberweisung"
+                   asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Abbrechen
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>

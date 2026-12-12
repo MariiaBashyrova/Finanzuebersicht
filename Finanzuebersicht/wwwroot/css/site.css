@@ -640,3 +640,802 @@ main {
             margin-left: auto;
         }
 }
+/* ==============================
+   Buchungen
+   ============================== */
+
+.buchung-header {
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.buchung-navigation {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+
+/* Filter */
+
+.buchung-filter-card {
+    margin-bottom: 24px;
+    overflow: hidden;
+}
+
+.buchung-filter-heading {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 1rem;
+}
+
+.buchung-filter-body {
+    padding: 20px;
+}
+
+
+/* Summary */
+
+.buchung-summary {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.buchung-total-card {
+    flex: 1;
+    padding: 16px 20px;
+}
+
+.buchung-total-label {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 5px;
+}
+
+.buchung-total-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.betrag-einnahme {
+    color: var(--success);
+}
+
+.betrag-ausgabe {
+    color: var(--danger);
+}
+
+.buchung-create-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    padding: 0 24px;
+}
+
+
+/* Day cards */
+
+.buchung-day-card {
+    margin-bottom: 16px;
+    overflow: hidden;
+}
+
+.buchung-day-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 20px;
+    background: var(--app-bg);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.buchung-day-date {
+    font-weight: 600;
+}
+
+.buchung-day-total {
+    font-weight: 700;
+}
+
+
+/* Individual booking */
+
+.buchung-list {
+    padding: 0 20px;
+}
+
+.buchung-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+    .buchung-item:last-child {
+        border-bottom: none;
+    }
+
+.buchung-item-info {
+    min-width: 0;
+}
+
+.buchung-item-category {
+    font-weight: 600;
+    margin-bottom: 3px;
+}
+
+.buchung-item-description {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+}
+
+.buchung-item-account {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    margin-top: 5px;
+}
+
+.buchung-item-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-shrink: 0;
+}
+
+.buchung-item-amount {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.buchung-action-buttons {
+    display: flex;
+    gap: 6px;
+}
+
+.buchung-action-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--primary);
+    text-decoration: none;
+    transition: background 0.2s, color 0.2s;
+}
+
+    .buchung-action-link:hover {
+        background: var(--primary-light);
+        color: var(--primary);
+    }
+
+    .buchung-action-link.delete {
+        color: var(--danger);
+    }
+
+        .buchung-action-link.delete:hover {
+            background: #fff0f0;
+            color: var(--danger);
+        }
+
+
+/* Empty state */
+
+.buchung-day-card:last-child {
+    margin-bottom: 0;
+}
+
+
+/* Mobile */
+
+@media (max-width: 768px) {
+
+    .buchung-summary {
+        flex-direction: column;
+    }
+
+    .buchung-create-button {
+        min-height: 48px;
+    }
+
+    .buchung-item {
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .buchung-item-actions {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 8px;
+    }
+
+    .buchung-day-header {
+        padding: 12px 16px;
+    }
+
+    .buchung-list {
+        padding: 0 16px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .buchung-navigation {
+        width: 100%;
+    }
+
+        .buchung-navigation .btn {
+            flex: 1;
+            font-size: 0.85rem;
+        }
+
+    .buchung-item-amount {
+        font-size: 0.9rem;
+    }
+}
+/* ==============================
+   Buchung Form
+   ============================== */
+
+.buchung-type-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+    .buchung-type-badge.einnahme {
+        background: #e8f5ed;
+        color: var(--success);
+    }
+
+    .buchung-type-badge.ausgabe {
+        background: #fdecec;
+        color: var(--danger);
+    }
+
+.buchung-form-card {
+    max-width: 850px;
+    padding: 28px;
+}
+
+.buchung-form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color);
+}
+
+
+/* ==============================
+   Buchung Delete
+   ============================== */
+
+.buchung-delete-card {
+    max-width: 750px;
+    padding: 28px;
+}
+
+.buchung-delete-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 18px;
+    margin-bottom: 24px;
+    border-radius: 10px;
+    background: #fff5e8;
+    color: #8a5700;
+}
+
+    .buchung-delete-warning > i {
+        font-size: 1.6rem;
+    }
+
+    .buchung-delete-warning p {
+        margin-top: 5px;
+        font-size: 0.9rem;
+    }
+
+.buchung-delete-details {
+    padding: 0 4px;
+}
+
+.buchung-delete-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+    .buchung-delete-row span {
+        color: var(--text-muted);
+    }
+
+    .buchung-delete-row strong {
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+.buchung-delete-amount {
+    font-size: 1.15rem;
+    border-bottom: none;
+}
+
+@media (max-width: 576px) {
+
+    .buchung-form-card,
+    .buchung-delete-card {
+        padding: 18px;
+    }
+
+    .buchung-delete-row {
+        gap: 12px;
+    }
+
+    .buchung-form-actions {
+        flex-wrap: wrap;
+    }
+
+        .buchung-form-actions .btn {
+            flex: 1;
+        }
+}
+.zeitraum-filter {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.zeitraum-field {
+    min-width: 130px;
+    flex: 1;
+}
+
+.zeitraum-type {
+    flex: 0 0 190px;
+}
+
+.zeitraum-date {
+    flex: 1 1 190px;
+}
+
+.zeitraum-field .form-label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.zeitraum-field .form-select,
+.zeitraum-field .form-control {
+    height: 40px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 0.9rem;
+}
+
+    .zeitraum-field .form-select:focus,
+    .zeitraum-field .form-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+    }
+
+@media (max-width: 650px) {
+    .zeitraum-type,
+    .zeitraum-date {
+        flex: 1 1 100%;
+    }
+}
+/* Filter: Konten und Kategorien */
+
+.filter-selection {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+}
+
+.filter-selection-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.filter-selection-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.filter-selection-count {
+    font-size: 0.9rem;
+    color: var(--text-main);
+}
+
+.filter-selection-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: white;
+    color: var(--text-main);
+    font-size: 0.88rem;
+    white-space: nowrap;
+}
+
+    .filter-selection-button:hover {
+        background: var(--app-bg);
+        border-color: var(--primary);
+        color: var(--primary);
+    }
+
+/* Auswahl-Modal */
+
+.filter-modal .modal-content {
+    border: none;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.filter-modal .modal-header {
+    padding: 20px 22px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.filter-modal .modal-title {
+    font-weight: 600;
+    font-size: 1.05rem;
+}
+
+.filter-modal .modal-body {
+    padding: 16px 22px;
+}
+
+.filter-modal .modal-footer {
+    padding: 14px 22px;
+    border-top: 1px solid var(--border-color);
+}
+
+.filter-modal .btn-primary {
+    border-radius: 8px;
+    padding: 8px 20px;
+}
+
+.filter-modal-list {
+    display: flex;
+    flex-direction: column;
+    margin-top: 10px;
+}
+
+.filter-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 10px;
+    margin: 0;
+    border-bottom: 1px solid var(--border-color);
+    cursor: pointer;
+}
+
+    .filter-option:hover {
+        background: var(--app-bg);
+    }
+
+    .filter-option .form-check-input {
+        flex-shrink: 0;
+        margin: 0;
+        cursor: pointer;
+    }
+
+.filter-option-all {
+    padding: 12px 10px;
+    background: var(--app-bg);
+    border-radius: 8px;
+    font-weight: 600;
+    border: none;
+}
+
+.filter-option-name {
+    flex: 1;
+    font-size: 0.92rem;
+}
+
+.filter-option-balance {
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    white-space: nowrap;
+}
+/* Konten- und Kategorienfilter nebeneinander */
+
+.filter-selection {
+    flex: 1;
+    min-width: 0;
+}
+
+.filter-selection-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    flex-wrap: wrap;
+}
+
+    .filter-selection-wrapper .filter-selection {
+        flex: 1 1 0;
+    }
+/* Überweisungen */
+
+.ueberweisung-header {
+    margin-bottom: 24px;
+}
+
+.ueberweisung-filter-card {
+    padding: 20px;
+    margin-bottom: 24px;
+}
+
+    .ueberweisung-filter-card .app-card-title {
+        margin-bottom: 18px;
+    }
+
+.ueberweisung-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.ueberweisung-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 16px 20px;
+}
+
+.ueberweisung-info {
+    min-width: 150px;
+    flex: 1;
+}
+
+.ueberweisung-date {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+
+.ueberweisung-description {
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.ueberweisung-accounts {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 1.5;
+}
+
+.ueberweisung-account {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 0.9rem;
+}
+
+.ueberweisung-account-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.ueberweisung-accounts > i {
+    color: var(--primary);
+    font-size: 1.1rem;
+}
+
+.ueberweisung-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.ueberweisung-amount {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--primary);
+    white-space: nowrap;
+}
+
+.ueberweisung-buttons {
+    display: flex;
+    gap: 6px;
+}
+
+.ueberweisung-action-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    color: var(--text-muted);
+    background: var(--app-bg);
+    text-decoration: none;
+}
+
+    .ueberweisung-action-link:hover {
+        color: var(--primary);
+        background: var(--primary-light);
+    }
+
+    .ueberweisung-action-link.delete:hover {
+        color: var(--danger);
+        background: #fdecec;
+    }
+
+@media (max-width: 768px) {
+    .ueberweisung-item {
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+
+    .ueberweisung-info {
+        flex-basis: 100%;
+    }
+
+    .ueberweisung-accounts {
+        flex: 1;
+    }
+
+    .ueberweisung-actions {
+        margin-left: auto;
+    }
+}
+/* Konto-Filter bei Überweisungen */
+
+.ueberweisung-konto-filter .filter-selection {
+    justify-content: flex-start;
+    gap: 0;
+}
+
+.ueberweisung-konto-filter .filter-selection-button {
+    margin-left: 150px;
+}
+/* Überweisung Form */
+
+.ueberweisung-form-card {
+    max-width: 700px;
+    padding: 28px;
+}
+
+    .ueberweisung-form-card .form-label {
+        font-size: 0.88rem;
+        font-weight: 600;
+    }
+
+    .ueberweisung-form-card .form-control,
+    .ueberweisung-form-card .form-select {
+        min-height: 42px;
+        border-radius: 8px;
+    }
+
+.ueberweisung-account-transfer {
+    display: grid;
+    grid-template-columns: 1fr 40px 1fr;
+    align-items: center;
+    gap: 12px;
+}
+
+.ueberweisung-transfer-icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding-top: 18px;
+    color: var(--primary);
+    font-size: 1.3rem;
+}
+
+.ueberweisung-form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 28px;
+}
+
+    .ueberweisung-form-actions .btn {
+        border-radius: 8px;
+        padding: 9px 18px;
+    }
+
+/* Überweisung Delete */
+
+.ueberweisung-delete-card {
+    max-width: 700px;
+    padding: 28px;
+}
+
+.ueberweisung-delete-warning {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    margin-bottom: 24px;
+    border-radius: 9px;
+    background: #fff4e5;
+    color: #946200;
+}
+
+    .ueberweisung-delete-warning i {
+        font-size: 1.25rem;
+    }
+
+.ueberweisung-delete-details {
+    display: flex;
+    flex-direction: column;
+}
+
+.ueberweisung-delete-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+    .ueberweisung-delete-row span {
+        color: var(--text-muted);
+    }
+
+    .ueberweisung-delete-row strong {
+        text-align: right;
+    }
+
+.ueberweisung-delete-amount strong {
+    color: var(--primary);
+    font-size: 1.1rem;
+}
+
+@media (max-width: 576px) {
+    .ueberweisung-form-card,
+    .ueberweisung-delete-card {
+        padding: 18px;
+    }
+
+    .ueberweisung-account-transfer {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .ueberweisung-transfer-icon {
+        display: none;
+    }
+}
+.ueberweisung-amount-date {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+@media (max-width: 576px) {
+    .ueberweisung-amount-date {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}

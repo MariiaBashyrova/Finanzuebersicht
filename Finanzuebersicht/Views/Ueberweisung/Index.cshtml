@@ -5,91 +5,132 @@
     ViewData["Title"] = "Überweisungen";
 }
 
-<h1>Überweisungen</h1>
+<div class="dashboard">
 
-<div class="mb-3">
-    <a asp-controller="Ueberweisung"
-       asp-action="Create"
-       class="btn btn-primary">
-        + Neue Überweisung
-    </a>
-</div>
+    <div class="section-header ueberweisung-header">
+        <div>
+            <h1>Überweisungen</h1>
+            <p class="text-muted mb-0">
+                Geld zwischen eigenen Konten verschieben
+            </p>
+        </div>
 
-<form id="filterForm" method="get" asp-action="Index">
+        <a asp-controller="Ueberweisung"
+           asp-action="Create"
+           class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>
+            Neue Überweisung
+        </a>
+    </div>
 
-    <input type="hidden" asp-for="AuswahlInitialisiert" value="true" />
+    <div class="app-card ueberweisung-filter-card">
 
-    @await Html.PartialAsync("_ZeitraumFilter", Model)
+        <div class="app-card-title">
+            <i class="bi bi-funnel me-2"></i>
+            Filter
+        </div>
 
-   
-    @await Html.PartialAsync("_KontoFilter", Model)
-    
+        <form id="filterForm" method="get" asp-action="Index">
 
-</form>
+            <input type="hidden"
+                   asp-for="AuswahlInitialisiert"
+                   value="true" />
 
-<!-- Modal: Kontenauswahl -->
-@await Html.PartialAsync(
+            @await Html.PartialAsync("_ZeitraumFilter", Model)
+
+            <div class="ueberweisung-konto-filter">
+                @await Html.PartialAsync("_KontoFilter", Model)
+            </div>
+
+        </form>
+
+    </div>
+
+    @await Html.PartialAsync(
     "_KontoAuswahlModal",
-    new Finanzuebersicht.Models.ViewModels.KontoAuswahlViewModel
+        new Finanzuebersicht.Models.ViewModels.KontoAuswahlViewModel
+        {
+            Konten = Model.Konten,
+            AusgewaehlteKontoIds = Model.AusgewaehlteKontoIds
+        })
+
+    @if (Model.Ueberweisungen.Count == 0)
     {
-        Konten = Model.Konten,
-        AusgewaehlteKontoIds = Model.AusgewaehlteKontoIds
-    })
+        <div class="app-card empty-state">
+            <i class="bi bi-arrow-left-right"></i>
+            <p>Keine Überweisungen im ausgewählten Zeitraum vorhanden.</p>
+        </div>
+    }
+    else
+    {
+        <div class="ueberweisung-list">
 
-@if (Model.Ueberweisungen.Count == 0)
-{
-    <p>Keine Überweisungen vorhanden.</p>
-}
-else
-{
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th>Datum</th>
-                <th>Von Konto</th>
-                <th>Nach Konto</th>
-                <th>Beschreibung</th>
-                <th class="text-end">Betrag</th>
-                <th class="text-end">Aktionen</th>
-            </tr>
-        </thead>
-
-        <tbody>
             @foreach (var ueberweisung in Model.Ueberweisungen)
             {
-                <tr>
-                    <td>@ueberweisung.Datum.ToString("dd.MM.yyyy")</td>
-                    <td>@ueberweisung.Quellkonto?.Name</td>
-                    <td>@ueberweisung.Zielkonto?.Name</td>
-                    <td>
-                        @(string.IsNullOrWhiteSpace(ueberweisung.Beschreibung)
-                                        ? "-"
-                                        : ueberweisung.Beschreibung)
-            </td>
-            <td class="text-end">
-                @ueberweisung.Betrag.ToString("N2") €
-            </td>
-            <td class="text-end text-nowrap">
-                <a asp-controller="Ueberweisung"
-                   asp-action="Edit"
-                   asp-route-id="@ueberweisung.Id"
-                   class="btn btn-sm btn-outline-primary"
-                   title="Bearbeiten">
-                    ✏️
-                </a>
+                <div class="app-card ueberweisung-item">
 
-                        <a asp-controller="Ueberweisung"
-                           asp-action="Delete"
-                           asp-route-id="@ueberweisung.Id"
-                           class="btn btn-sm btn-outline-danger"
-                           title="Löschen">
-                            🗑️
-                        </a>
-                    </td>
-                </tr>
+                    <div class="ueberweisung-info">
+
+                        <div class="ueberweisung-date">
+                            @ueberweisung.Datum.ToString("dd.MM.yyyy")
+                        </div>
+
+                        <div class="ueberweisung-description">
+                            @(string.IsNullOrWhiteSpace(ueberweisung.Beschreibung)
+                                                ? "Überweisung"
+                                                : ueberweisung.Beschreibung)
+                </div>
+
+                    </div>
+
+                    <div class="ueberweisung-accounts">
+
+                        <div class="ueberweisung-account">
+                            <span class="ueberweisung-account-label">Von</span>
+                            <span>@ueberweisung.Quellkonto?.Name</span>
+                        </div>
+
+                        <i class="bi bi-arrow-right"></i>
+
+                        <div class="ueberweisung-account">
+                            <span class="ueberweisung-account-label">Nach</span>
+                            <span>@ueberweisung.Zielkonto?.Name</span>
+                        </div>
+
+                    </div>
+
+                    <div class="ueberweisung-actions">
+
+                        <span class="ueberweisung-amount">
+                            @ueberweisung.Betrag.ToString("N2") €
+                        </span>
+
+                        <div class="ueberweisung-buttons">
+
+                            <a asp-controller="Ueberweisung"
+                               asp-action="Edit"
+                               asp-route-id="@ueberweisung.Id"
+                               class="buchung-action-link"
+                               title="Bearbeiten">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+
+                            <a asp-controller="Ueberweisung"
+                               asp-action="Delete"
+                               asp-route-id="@ueberweisung.Id"
+                               class="buchung-action-link delete"
+                               title="Löschen">
+                                <i class="bi bi-trash"></i>
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
                 }
-        </tbody>
-    </table>
-}
 
+        </div>
+    }
 
+</div>

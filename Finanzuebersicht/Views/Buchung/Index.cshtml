@@ -1,350 +1,317 @@
 ﻿@model Finanzuebersicht.Models.ViewModels.BuchungIndexViewModel
 @using Finanzuebersicht.Models
-@using System.Globalization
 
 @{
     ViewData["Title"] = Model.Typ == Buchungstyp.Einnahme
         ? "Einnahmen"
         : "Ausgaben";
+
+    bool istEinnahme = Model.Typ == Buchungstyp.Einnahme;
+    string betragKlasse = istEinnahme ? "betrag-einnahme" : "betrag-ausgabe";
 }
 
-<h1>@ViewData["Title"]</h1>
+<div class="dashboard">
 
-<div class="mb-3">
-   
-
-    <a asp-controller="Buchung"
-       asp-action="Index"
-       asp-route-typ="Ausgabe"
-       class="btn btn-danger">
-        Ausgaben
-    </a>
-    <a asp-controller="Buchung"
-       asp-action="Index"
-       asp-route-typ="Einnahme"
-       class="btn btn-success">
-        Einnahmen
-    </a>
-    <a asp-controller="Auswertung"
-       asp-action="Index"
-       asp-route-Typ="@Model.Typ"
-       class="btn btn-warning">
-        Auswertung
-    </a>
-</div>
-
-<!-- Filter -->
-<form asp-controller="Buchung"
-       asp-action="Index"
-       method="get"
-       id="filterForm">
-
-    <input type="hidden" asp-for="Typ" />
-    <input type="hidden" asp-for="AuswahlInitialisiert"
-           value="true" />
-    
-    <div id="kategorieFilterInputs"></div>
-    <div class="card mb-4">
-        <div class="card-header">
-            Filter
+    <!-- Überschrift und Navigation -->
+    <div class="section-header buchung-header">
+        <div>
+            <h1>@ViewData["Title"]</h1>
+            <p class="text-muted mb-0">
+                Übersicht deiner @(istEinnahme ? "Einnahmen" : "Ausgaben")
+            </p>
         </div>
 
-        <div class="card-body">
-            @await Html.PartialAsync("_ZeitraumFilter", Model)
-
-            <div class="row">
-
-                <!-- Konten -->
-                <div class="col-md-6 mb-3">
-                    @await Html.PartialAsync("_KontoFilter", Model)
-                </div>
-
-                <!-- Kategorien -->
-                <div class="col-md-6 mb-3">
-                   @*  <label class="form-label">Kategorien</label> *@
-
-                    <div class="input-group">
-                        <input type="text"
-                               class="form-control"
-                               readonly
-                               value="@(Model.AusgewaehlteKategorieIds.Count == Model.Kategorien.Count
-                                                   ? "Alle Kategorien"
-                                                   : $"{Model.AusgewaehlteKategorieIds.Count} Kategorien ausgewählt")" />
-
-                        <button type="button"
-                                class="btn btn-outline-primary"
-                                data-bs-toggle="modal"
-                                data-bs-target="#kategorienModal">
-                            Auswählen
-                        </button>
-                    </div>
-                </div>
-
-            </div>
-
-           @*  <button type="submit" class="btn btn-primary">
-                Filtern
-            </button>
+        <div class="buchung-navigation">
+            <a asp-controller="Buchung"
+               asp-action="Index"
+               asp-route-typ="Ausgabe"
+               class="btn @(istEinnahme ? "btn-outline-danger" : "btn-danger")">
+                <i class="bi bi-arrow-down-circle me-1"></i>
+                Ausgaben
+            </a>
 
             <a asp-controller="Buchung"
                asp-action="Index"
-               asp-route-typ="@Model.Typ"
-               class="btn btn-secondary">
-                Zurücksetzen
-            </a> *@
+               asp-route-typ="Einnahme"
+               class="btn @(istEinnahme ? "btn-success" : "btn-outline-success")">
+                <i class="bi bi-arrow-up-circle me-1"></i>
+                Einnahmen
+            </a>
 
+            <a asp-controller="Auswertung"
+               asp-action="Index"
+               asp-route-Typ="@Model.Typ"
+               class="btn btn-outline-primary">
+                <i class="bi bi-bar-chart-line me-1"></i>
+                Auswertung
+            </a>
         </div>
     </div>
-</form>
-@await Html.PartialAsync(
-    "_KontoAuswahlModal",
-    new Finanzuebersicht.Models.ViewModels.KontoAuswahlViewModel
-    {
-        Konten = Model.Konten,
-        AusgewaehlteKontoIds = Model.AusgewaehlteKontoIds
-    })
 
-<div class="modal fade" id="kategorienModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
 
-            <div class="modal-header">
-                <h5 class="modal-title">
-                    Kategorien auswählen
-                </h5>
+    <!-- Filter -->
+    <form asp-controller="Buchung"
+          asp-action="Index"
+          method="get"
+          id="filterForm">
 
-                <button type="button"
-                        class="btn-close"
-                        data-bs-dismiss="modal">
-                </button>
+        <input type="hidden" asp-for="Typ" />
+        <input type="hidden" asp-for="AuswahlInitialisiert" value="true" />
+
+        <div id="kategorieFilterInputs"></div>
+
+        <div class="app-card buchung-filter-card">
+
+            <div class="buchung-filter-heading">
+                <div>
+                    <i class="bi bi-funnel me-2"></i>
+                    <strong>Filter</strong>
+                </div>
             </div>
 
-            <div class="modal-body">
+            <div class="buchung-filter-body">
 
-                <div class="form-check mb-3">
-                    <input type="checkbox"
-                           class="form-check-input"
-                           id="alleKategorien"
-                           checked="@(Model.AusgewaehlteKategorieIds.Count == Model.Kategorien.Count)" />
+                @await Html.PartialAsync("_ZeitraumFilter", Model)
 
-                    <label class="form-check-label"
-                           for="alleKategorien">
-                        Alle Kategorien auswählen
-                    </label>
+                <div class="row g-3 mt-1">
+                    <div class="filter-selection-wrapper">
+                    <!-- Konten -->
+                    <div class="col-md-6">
+                        @await Html.PartialAsync("_KontoFilter", Model)
+                    </div>
+
+                    <!-- Kategorien -->
+                    <div class="filter-selection">
+
+                        <div class="filter-selection-info">
+                            <label class="filter-selection-label">Kategorien</label>
+
+                            <span class="filter-selection-count" id="kategorienAuswahlText">
+                                @(Model.AusgewaehlteKategorieIds.Count == Model.Kategorien.Count
+                                                                ? "Alle Kategorien"
+                                                                : $"{Model.AusgewaehlteKategorieIds.Count} ausgewählt")
+                            </span>
+                        </div>
+
+                        <button type="button"
+                                class="btn filter-selection-button"
+                                data-bs-toggle="modal"
+                                data-bs-target="#kategorienModal">
+                            <i class="bi bi-tags"></i>
+                            Auswählen
+                        </button>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </form>
+
+
+    <!-- Konten-Auswahl -->
+    @await Html.PartialAsync(
+        "_KontoAuswahlModal",
+        new Finanzuebersicht.Models.ViewModels.KontoAuswahlViewModel
+        {
+            Konten = Model.Konten,
+            AusgewaehlteKontoIds = Model.AusgewaehlteKontoIds
+        })
+
+
+    <!-- Kategorien-Auswahl -->
+    <div class="modal fade filter-modal" id="kategorienModal" tabindex="-1"
+         aria-labelledby="kategorienModalLabel" aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <div>
+                        <h5 class="modal-title" id="kategorienModalLabel">
+                            Kategorien auswählen
+                        </h5>
+                        <small class="text-muted">
+                            Wähle die gewünschten Kategorien aus.
+                        </small>
+                    </div>
+
+                    <button type="button" class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close"></button>
                 </div>
 
-                <hr />
+                <div class="modal-body">
 
-                @foreach (var kategorie in Model.Kategorien)
-                {
-                    <div class="form-check mb-3">
+                    <label class="filter-option filter-option-all">
                         <input type="checkbox"
-                               class="form-check-input kategorie-checkbox"
-                               value="@kategorie.Id"
-                               id="kategorie_@kategorie.Id"
-                               checked="@Model.AusgewaehlteKategorieIds.Contains(kategorie.Id)" />
+                               class="form-check-input"
+                               id="alleKategorien"
+                               checked="@(Model.AusgewaehlteKategorieIds.Count == Model.Kategorien.Count)" />
 
-                        <label class="form-check-label"
-                               for="kategorie_@kategorie.Id">
-                            @kategorie.Name
-                        </label>
+                        <span>Alle Kategorien auswählen</span>
+                    </label>
+
+                    <div class="filter-modal-list">
+
+                        @foreach (var kategorie in Model.Kategorien)
+                        {
+                            <label class="filter-option">
+                                <input type="checkbox"
+                                       class="form-check-input kategorie-checkbox"
+                                       value="@kategorie.Id"
+                                       id="kategorie_@kategorie.Id"
+                                       checked="@Model.AusgewaehlteKategorieIds.Contains(kategorie.Id)" />
+
+                                <span class="filter-option-name">
+                                    @kategorie.Name
+                                </span>
+                            </label>
+                        }
+
                     </div>
-                }
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button"
+                            id="kategorienUebernehmen"
+                            class="btn btn-primary"
+                            data-bs-dismiss="modal">
+                        Übernehmen
+                    </button>
+                </div>
 
             </div>
-
-            <div class="modal-footer">
-                <button type="button" id="kategorienUebernehmen"
-                        class="btn btn-primary"
-                        data-bs-dismiss="modal">
-                    Übernehmen
-                </button>
-            </div>
-
         </div>
     </div>
-</div>
-<div class="mb-3">
-    <a asp-controller="Buchung"
-       asp-action="Create"
-       asp-route-typ="@Model.Typ"
-       class="btn btn-primary">
-        + Neue Buchung
-    </a>
-</div>
-<div class="mb-3">
-    <strong>
-        Gesamtsumme:
-        @Model.GesamtSumme.ToString("N2") €
-    </strong>
-</div>
-<!-- Buchungen nach Tagen -->
-@if (Model.Tage.Count == 0)
-{
-    <p>Keine Buchungen vorhanden.</p>
-}
-else
-{
-    @foreach (var tag in Model.Tage)
-    {
-        <div class="card mb-3">
 
-            <div class="card-header d-flex justify-content-between">
-                <strong>@tag.Datum.ToString("dd.MM.yyyy")</strong>
 
-                <strong>
-                    Tagessumme:
-                    @tag.TagesSumme.ToString("N2") €
-                </strong>
+    <!-- Gesamtsumme und neue Buchung -->
+    <div class="buchung-summary">
+
+        <div class="app-card buchung-total-card">
+            <div class="buchung-total-label">
+                Gesamtsumme
             </div>
 
-            <div class="card-body p-0">
-                <table class="table table-striped mb-0">
-                  @*   <thead>
-                        <tr>
-                            <th>Beschreibung</th>
-                            <th>Konto</th>
-                            <th>Kategorie</th>
-                            <th class="text-end">Betrag</th>
-                            <th class="text-end">Aktionen</th>
-                        </tr>
-                    </thead> *@
+            <div class="buchung-total-value @betragKlasse">
+                @Model.GesamtSumme.ToString("N2") €
+            </div>
+        </div>
 
-                    <tbody>
-                        @foreach (var buchung in tag.Buchungen)
-                        {
-                            <tr>
-                                <td>
+        <a asp-controller="Buchung"
+           asp-action="Create"
+           asp-route-typ="@Model.Typ"
+           class="btn btn-primary buchung-create-button">
+            <i class="bi bi-plus-lg me-2"></i>
+            Neue Buchung
+        </a>
+
+    </div>
+
+
+    <!-- Buchungen nach Tagen -->
+    @if (Model.Tage.Count == 0)
+    {
+        <div class="app-card empty-state">
+            <i class="bi bi-inbox"></i>
+            <p>Keine Buchungen vorhanden.</p>
+        </div>
+    }
+    else
+    {
+        @foreach (var tag in Model.Tage)
+        {
+            <div class="app-card buchung-day-card">
+
+                <!-- Tagesüberschrift -->
+                <div class="buchung-day-header">
+
+                    <div class="buchung-day-date">
+                        <i class="bi bi-calendar3 me-2"></i>
+                        @tag.Datum.ToString("dd.MM.yyyy")
+                    </div>
+
+                    <div class="buchung-day-total @betragKlasse">
+                        @tag.TagesSumme.ToString("N2") €
+                    </div>
+
+                </div>
+
+
+                <!-- Buchungen des Tages -->
+                <div class="buchung-list">
+
+                    @foreach (var buchung in tag.Buchungen)
+                    {
+                        <div class="buchung-item">
+
+                            <div class="buchung-item-info">
+
+                                <div class="buchung-item-category">
+                                    @buchung.Kategorie?.Name
+                                </div>
+
+                               @*  <div class="buchung-item-description">
                                     @(string.IsNullOrWhiteSpace(buchung.Beschreibung)
                                                             ? "-"
                                                             : buchung.Beschreibung)
-                    </td>
+                                </div> *@
 
-                                <td>@buchung.Konto?.Name</td>
+                                <div class="buchung-item-account">
+                                    <i class="bi bi-wallet2 me-1"></i>
+                                    @buchung.Konto?.Name
+                                      @(string.IsNullOrWhiteSpace(buchung.Beschreibung)
+                                                ? ""
+                                                : buchung.Beschreibung)
+                                </div>
 
-                                <td>@buchung.Kategorie?.Name</td>
+                            </div>
 
-                                <td class="text-end">
+
+                            <div class="buchung-item-actions">
+
+                                <div class="buchung-item-amount @betragKlasse">
                                     @buchung.Betrag.ToString("N2") €
-                                </td>
-                                <td class="text-end text-nowrap">
+                                </div>
+
+                                <div class="buchung-action-buttons">
+
                                     <a asp-controller="Buchung"
                                        asp-action="Edit"
                                        asp-route-id="@buchung.Id"
-                                       class="btn btn-sm btn-outline-primary"
+                                       class="buchung-action-link"
                                        title="Bearbeiten">
-                                        ✏️
+                                        <i class="bi bi-pencil"></i>
                                     </a>
 
                                     <a asp-controller="Buchung"
                                        asp-action="Delete"
                                        asp-route-id="@buchung.Id"
-                                       class="btn btn-sm btn-outline-danger"
+                                       class="buchung-action-link delete"
                                        title="Löschen">
-                                        🗑️
+                                        <i class="bi bi-trash"></i>
                                     </a>
-                                </td>
-                            </tr>
-                                }
-                    </tbody>
-                </table>
-            </div>
 
-        </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+                        }
+
+                </div>
+
+            </div>
+        }
     }
-}
+
+</div>
+
+
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-
-   @*  <script>
-               document.addEventListener("DOMContentLoaded", function () {
-
-            const form = document.getElementById("filterForm");
-
-            const kontoInputs = document.getElementById("kontoFilterInputs");
-            const kategorieInputs = document.getElementById("kategorieFilterInputs");
-
-            const kontoCheckboxes = document.querySelectorAll(".konto-checkbox");
-            const kategorieCheckboxes = document.querySelectorAll(".kategorie-checkbox");
-
-            const alleKonten = document.getElementById("alleKonten");
-            const alleKategorien = document.getElementById("alleKategorien");
-
-            function aktualisiereAuswahl(
-                checkboxen,
-                alleCheckbox,
-                inputContainer,
-                parameterName) {
-
-                const ausgewaehlt = Array.from(checkboxen)
-                    .filter(cb => cb.checked);
-
-                inputContainer.innerHTML = "";
-
-                ausgewaehlt.forEach(cb => {
-                    const input = document.createElement("input");
-
-                    input.type = "hidden";
-                    input.name = parameterName;
-                    input.value = cb.value;
-
-                    inputContainer.appendChild(input);
-                });
-
-                alleCheckbox.checked =
-                    ausgewaehlt.length === checkboxen.length;
-
-                alleCheckbox.indeterminate =
-                    ausgewaehlt.length > 0 &&
-                    ausgewaehlt.length < checkboxen.length;
-            }
-
-            function auswahlVorbereiten() {
-                aktualisiereAuswahl(
-                    kontoCheckboxes,
-                    alleKonten,
-                    kontoInputs,
-                    "AusgewaehlteKontoIds");
-
-                aktualisiereAuswahl(
-                    kategorieCheckboxes,
-                    alleKategorien,
-                    kategorieInputs,
-                    "AusgewaehlteKategorieIds");
-            }
-
-            // Alle Konten auswählen
-            alleKonten.addEventListener("change", function () {
-                kontoCheckboxes.forEach(cb => {
-                    cb.checked = alleKonten.checked;
-                });
-            });
-
-            // Alle Kategorien auswählen
-            alleKategorien.addEventListener("change", function () {
-                kategorieCheckboxes.forEach(cb => {
-                    cb.checked = alleKategorien.checked;
-                });
-            });
-
-            // Auswahl übernehmen
-            document.getElementById("kontenUebernehmen")
-                .addEventListener("click", function () {
-                    auswahlVorbereiten();
-                    form.requestSubmit();
-                });
-
-            document.getElementById("kategorienUebernehmen")
-                .addEventListener("click", function () {
-                    auswahlVorbereiten();
-                    form.requestSubmit();
-                });
-
-            
-            
-
-            // Initiale Auswahl vorbereiten
-            auswahlVorbereiten();
-        });
-    </script> *@
 }
