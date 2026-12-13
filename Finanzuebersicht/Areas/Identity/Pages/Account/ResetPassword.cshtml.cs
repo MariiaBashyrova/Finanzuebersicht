@@ -10,7 +10,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
-using Finanzuebersicht.Data;
 using Finanzuebersicht.Models;
 
 namespace Finanzuebersicht.Areas.Identity.Pages.Account;

@@ -16,7 +16,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Logging;
-using Finanzuebersicht.Data;
 using Finanzuebersicht.Models;
 
 namespace Finanzuebersicht.Areas.Identity.Pages.Account;
